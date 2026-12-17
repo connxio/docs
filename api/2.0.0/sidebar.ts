@@ -121,8 +121,8 @@ const sidebar: SidebarsConfig = {
         {
           type: "doc",
           id: "2.0.0/post-api-v-2-integrations-novalidation",
-          label: "Upsert an integration without validation. If the integration does not validate, it will be set to disabled.",
-          className: "api-method post",
+          label: "DEPRECATED, will be removed in a later release. EMERGENCY USE ONLY. Upsert an integration without validation. If the integration does not validate, it will be set to disabled.",
+          className: "menu__list-item--deprecated api-method post",
         },
       ],
     },

@@ -142,12 +142,6 @@ const sidebar: SidebarsConfig = {
           label: "Delete integration by id",
           className: "api-method delete",
         },
-        {
-          type: "doc",
-          id: "post-api-v-3-integrations-novalidation",
-          label: "Upsert an action-based integration without graph validation. If the integration does not validate, it will be set to disabled.",
-          className: "api-method post",
-        },
       ],
     },
     {
@@ -297,6 +291,138 @@ const sidebar: SidebarsConfig = {
           id: "get-api-v-3-subscriptions-current",
           label: "Get current subscription",
           className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "TestFiles",
+      items: [
+        {
+          type: "doc",
+          id: "post-api-v-3-testgroups-group-id-files-integration-id",
+          label: "Upload or replace a file using a raw text body or a single multipart file.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-testgroups-group-id-files-integration-id",
+          label: "Get uploaded test file metadata.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-testgroups-group-id-files-integration-id-content",
+          label: "Download the uploaded test file.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "post-api-v-3-integrations-integration-id-testfile",
+          label: "Upload or replace an integration's standalone test file using a raw body or a single multipart file.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-integrations-integration-id-testfile",
+          label: "Get uploaded standalone test file metadata.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-integrations-integration-id-testfile-content",
+          label: "Download an integration's standalone test file.",
+          className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "TestGroups",
+      items: [
+        {
+          type: "doc",
+          id: "get-api-v-3-testgroups",
+          label: "List test groups in the current subscription.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "post-api-v-3-testgroups",
+          label: "Create a test group. Assertions map integration IDs to node IDs and CxMaL expressions.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-testgroups-group-id",
+          label: "Get one test group, including its assertions and latest run ID.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "put-api-v-3-testgroups-group-id",
+          label: "Replace a test group's name, integrations, and assertions.",
+          className: "api-method put",
+        },
+        {
+          type: "doc",
+          id: "delete-api-v-3-testgroups-group-id",
+          label: "Delete a test group and clean retained run history.",
+          className: "api-method delete",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "TestRuns",
+      items: [
+        {
+          type: "doc",
+          id: "post-api-v-3-testgroups-group-id-testruns",
+          label: "Validate all required files, then submit a run and return its metadata without waiting for completion.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-testgroups-group-id-testruns",
+          label: "List a page of run history, newest first. Fetch a run by ID for its evaluated status and results.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-testgroups-group-id-testruns-run-id",
+          label: "Wait up to 60 seconds for results. Return 202 if still running or 200 for a completed test outcome.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "post-api-v-3-integrations-integration-id-testruns",
+          label: "Submit a standalone test using the integration's saved test file. Returns metadata after submission.",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-integrations-integration-id-testruns",
+          label: "List a page of run history, newest first. Fetch a run by ID for its evaluated status and results.",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
+          id: "get-api-v-3-integrations-integration-id-testruns-run-id",
+          label: "Wait up to 60 seconds for results. Return 202 if still running or 200 for a completed test outcome.",
+          className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "Triggers",
+      items: [
+        {
+          type: "doc",
+          id: "post-api-v-3-triggers-integration-id",
+          label: "Manually trigger an integration's inbound adapter",
+          className: "api-method post",
         },
       ],
     },

@@ -1,0 +1,1 @@
+{"parameters":[{"name":"groupId","in":"path","required":true,"schema":{"type":"string"}},{"name":"integrationId","in":"path","required":true,"schema":{"type":"string"}},{"name":"fileName","in":"query","schema":{"type":"string"}},{"name":"isBinary","in":"query","schema":{"type":"boolean"}}]}

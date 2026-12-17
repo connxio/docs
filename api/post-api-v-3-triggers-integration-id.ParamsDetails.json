@@ -1,0 +1,1 @@
+{"parameters":[{"name":"integrationId","in":"path","description":"The integration's configuration correlation ID.","required":true,"schema":{"type":"string"}}]}

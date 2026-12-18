@@ -1,18 +1,20 @@
 ---
+import { withBase } from "../../lib/withBase";
+const target = withBase("/reference/");
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0; url=/reference/" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
     <link rel="canonical" href="https://docs.connxio.com/reference/" />
     <title>Redirecting to Connxio REST API Reference…</title>
-    <script is:inline>
-      window.location.replace("/reference/" + window.location.hash);
+    <script is:inline define:vars={{ target }}>
+      window.location.replace(target + window.location.hash);
     </script>
   </head>
   <body>
-    <p><a href="/reference/">Continue to Connxio REST API Reference</a></p>
+    <p><a href={target}>Continue to Connxio REST API Reference</a></p>
   </body>
 </html>

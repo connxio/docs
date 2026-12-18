@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/withBase";
 import Default from "@astrojs/starlight/components/Footer.astro";
 const year = new Date().getFullYear();
 ---
@@ -7,9 +8,9 @@ const year = new Date().getFullYear();
 
 <div class="site-footer not-content">
   <div class="footer-links">
-    <a href="/agreements/cookie-policy/">Cookie Policy</a>
-    <a href="/agreements/privacy-policy/">Privacy Policy</a>
-    <a href="/agreements/data-processing-agreement/">Data Processing Agreement</a>
+    <a href={withBase("/agreements/cookie-policy/")}>Cookie Policy</a>
+    <a href={withBase("/agreements/privacy-policy/")}>Privacy Policy</a>
+    <a href={withBase("/agreements/data-processing-agreement/")}>Data Processing Agreement</a>
     <span class="sep" aria-hidden="true">·</span>
     <a href="https://www.evidi.com" target="_blank" rel="noopener">Evidi</a>
     <a href="https://www.evidi.com/products/connxio" target="_blank" rel="noopener">Connxio</a>

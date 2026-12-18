@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/withBase";
 import { getCollection } from "astro:content";
 
 interface Props {
@@ -63,7 +64,7 @@ const ungrouped: CardItem[] = [];
 
 for (const entry of entries) {
   const card: CardItem = {
-    href: `/${entry.id}/`,
+    href: withBase(`/${entry.id}/`),
     title: entry.data.sidebar?.label || entry.data.title,
     description: entry.data.description || extractSummary(entry.body),
   };

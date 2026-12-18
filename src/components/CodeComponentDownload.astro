@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/withBase";
 interface Props {
   project: string;
 }
@@ -7,7 +8,7 @@ const { project } = Astro.props;
 const entryId = Astro.locals.starlightRoute?.entry?.id ?? "";
 const firstSegment = entryId.split("/")[0] ?? "";
 const version = /^\d+\./.test(firstSegment) ? firstSegment : "current";
-const url = `/downloads/code-components/${version}/${project}.zip`;
+const url = withBase(`/downloads/code-components/${version}/${project}.zip`);
 ---
 
 <p class="code-download not-content">

@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/withBase";
 interface Sample {
   label: string;
   value: string;
@@ -52,6 +53,7 @@ function renderDescription(node: any): string {
       .filter(([k, v]) => k !== "children" && k !== "key" && v !== undefined && v !== null && v !== false)
       .map(([k, v]) => {
         const attrName = k === "className" ? "class" : k;
+        if (attrName === "href" || attrName === "src") v = withBase(v);
         return v === true ? ` ${attrName}` : ` ${attrName}="${escapeHtml(String(v))}"`;
       })
       .join("");
@@ -69,7 +71,7 @@ function renderDescription(node: any): string {
       <div class="property" id={id}>
         <dt class="name">
           <a
-            href={href ?? `#${id}`}
+            href={withBase(href) ?? `#${id}`}
             class:list={[{ "page-link": Boolean(href) }]}
             aria-label={href ? `Read about ${name}` : `Link to ${name}`}
           >

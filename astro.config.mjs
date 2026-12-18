@@ -34,14 +34,70 @@ function remarkCustomHeadingIds() {
   };
 }
 
+// Optional sub-path deployment (for example PR previews at /pr-preview/pr-1/).
+const base = `/${(process.env.BASE_PATH ?? "").replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
+
+/**
+ * Prefixes root-relative `href`/`src`/`poster` URLs in Markdown and MDX with
+ * the configured `base`, so content links keep working under a sub-path.
+ * @param {string} basePath
+ */
+function rehypeBaseUrl(basePath) {
+  const prefix = basePath.replace(/\/$/, "");
+  const attributes = new Set(["href", "src", "poster"]);
+  /** @param {unknown} value */
+  const isRootRelative = (value) =>
+    typeof value === "string" && value.startsWith("/") && !value.startsWith("//") &&
+    !value.startsWith(`${prefix}/`);
+  return function transformer(/** @type {any} */ tree) {
+    if (!prefix) return;
+    /** @param {any} node */
+    function walk(node) {
+      if (node.type === "element" && node.properties) {
+        for (const name of attributes) {
+          if (isRootRelative(node.properties[name])) {
+            node.properties[name] = prefix + node.properties[name];
+          }
+        }
+      } else if (node.type === "raw" && typeof node.value === "string") {
+        node.value = node.value.replace(
+          /(\s(?:href|src|poster)=["'])\/(?!\/)/g,
+          (_, start) => `${start}${prefix}/`,
+        );
+      } else if (node.type === "mdxJsxFlowElement" || node.type === "mdxJsxTextElement") {
+        for (const attr of node.attributes ?? []) {
+          if (attr.type !== "mdxJsxAttribute" || !attributes.has(attr.name)) continue;
+          if (isRootRelative(attr.value)) {
+            attr.value = prefix + attr.value;
+          } else if (attr.value?.type === "mdxJsxAttributeValueExpression") {
+            // Handle simple string-literal expressions such as src={"/video/a.mp4"}.
+            const expression = attr.value.data?.estree?.body?.[0]?.expression;
+            if (expression?.type === "Literal" && isRootRelative(expression.value)) {
+              expression.value = prefix + expression.value;
+              expression.raw = JSON.stringify(expression.value);
+              attr.value.value = expression.raw;
+            }
+          }
+        }
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) walk(child);
+      }
+    }
+    walk(tree);
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://docs.connxio.com",
+  base,
   trailingSlash: "always",
   // MDX in Astro 6 needs explicit gfm: true for GFM tables.
   markdown: {
     gfm: true,
     remarkPlugins: [remarkCustomHeadingIds],
+    rehypePlugins: [[rehypeBaseUrl, base]],
   },
   integrations: [
     starlight({

@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../lib/withBase";
 import config from "virtual:starlight/user-config";
 
 import LanguageSelect from "virtual:starlight/components/LanguageSelect";
@@ -18,8 +19,8 @@ const shouldRenderSearch =
     </div>
   </div>
   <nav class="header-nav sl-hidden md:sl-flex" aria-label="Main">
-    <a class="header-link not-content" href="/" aria-current="page">Docs</a>
-    <a class="header-link not-content" href="/reference/">REST API</a>
+    <a class="header-link not-content" href={withBase("/")} aria-current="page">Docs</a>
+    <a class="header-link not-content" href={withBase("/reference/")}>REST API</a>
   </nav>
   <div class="sl-flex print:hidden header-actions">
     {shouldRenderSearch && <Search />}

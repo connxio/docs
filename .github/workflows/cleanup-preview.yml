@@ -6,22 +6,32 @@ on:
       - closed
 
 permissions:
-  contents: write
+  contents: read
+  id-token: write
   pull-requests: write
 
-concurrency: preview-${{ github.ref }}
+concurrency: preview-${{ github.event.number }}
 
 jobs:
   cleanup-preview:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Cleanup preview
-        uses: rossjrw/pr-preview-action@v1
+      - name: Azure login
+        uses: azure/login@v2
         with:
-          preview-branch: gh-pages
-          umbrella-dir: pr-preview
-          action: remove
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Delete preview
+        run: |
+          az storage blob delete-batch --auth-mode login \
+            --account-name "${{ vars.AZURE_STORAGE_ACCOUNT }}" \
+            --source '$web' --pattern "pr-${{ github.event.number }}/*" --only-show-errors
+
+      - name: Update comment
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: preview
+          message: Preview removed because the pull request was closed.

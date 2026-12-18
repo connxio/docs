@@ -1,3 +1,6 @@
+# Deploys each PR to the Azure Storage static website under /pr-<number>/.
+# Requires repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID,
+# AZURE_SUBSCRIPTION_ID, AZURE_STORAGE_ACCOUNT and PREVIEW_BASE_URL.
 name: Deploy PR previews
 
 on:
@@ -8,16 +11,19 @@ on:
       - synchronize
 
 permissions:
-  contents: write
+  contents: read
+  id-token: write
   pull-requests: write
 
-concurrency: preview-${{ github.ref }}
+concurrency: preview-${{ github.event.number }}
 
 jobs:
   deploy-preview:
-    # Fork PRs cannot push to gh-pages.
+    # Fork PRs get no OIDC token or write access.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    env:
+      PREVIEW_DIR: pr-${{ github.event.number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,12 +44,30 @@ jobs:
       - name: Build
         run: bun run build
         env:
-          BASE_PATH: /pr-preview/pr-${{ github.event.number }}/
+          BASE_PATH: /${{ env.PREVIEW_DIR }}/
 
-      - name: Deploy preview
-        uses: rossjrw/pr-preview-action@v1
+      - name: Azure login
+        uses: azure/login@v2
         with:
-          source-dir: ./dist/
-          preview-branch: gh-pages
-          umbrella-dir: pr-preview
-          action: deploy
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Upload preview
+        run: |
+          az storage blob delete-batch --auth-mode login \
+            --account-name "${{ vars.AZURE_STORAGE_ACCOUNT }}" \
+            --source '$web' --pattern "$PREVIEW_DIR/*" --only-show-errors
+          az storage blob upload-batch --auth-mode login \
+            --account-name "${{ vars.AZURE_STORAGE_ACCOUNT }}" \
+            --destination '$web' --destination-path "$PREVIEW_DIR" \
+            --source dist --overwrite --only-show-errors --output none
+
+      - name: Comment preview URL
+        uses: marocchino/sticky-pull-request-comment@v2
+        with:
+          header: preview
+          message: |
+            🚀 Preview: ${{ vars.PREVIEW_BASE_URL }}/${{ env.PREVIEW_DIR }}/
+
+            Updated for ${{ github.event.pull_request.head.sha }}.

@@ -1,7 +1,9 @@
 // @ts-check
+import { copyFile } from "node:fs/promises";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightVersions from "starlight-versions";
+import starlightLlmsTxt from "starlight-llms-txt";
 
 /**
  * Parses trailing `{#custom-id}` syntax in Markdown headings so Docusaurus
@@ -88,6 +90,22 @@ function rehypeBaseUrl(basePath) {
   };
 }
 
+/**
+ * `@astrojs/sitemap` (added by Starlight) only writes `sitemap-index.xml`.
+ * Copy it to `sitemap.xml` so the conventional URL also works on static hosting.
+ * @returns {import("astro").AstroIntegration}
+ */
+function sitemapAlias() {
+  return {
+    name: "sitemap-alias",
+    hooks: {
+      "astro:build:done": async ({ dir }) => {
+        await copyFile(new URL("sitemap-index.xml", dir), new URL("sitemap.xml", dir));
+      },
+    },
+  };
+}
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://docs.connxio.com",
@@ -116,6 +134,7 @@ export default defineConfig({
             },
           ],
         }),
+        starlightLlmsTxt(),
       ],
       logo: {
         dark: "./src/assets/connxio-logo-dark.svg",
@@ -316,5 +335,6 @@ export default defineConfig({
         },
       ],
     }),
+    sitemapAlias(),
   ],
 });

@@ -5,7 +5,12 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const entryId = Astro.locals.starlightRoute?.entry?.id ?? "";
+let entryId = "";
+try {
+  entryId = Astro.locals.starlightRoute?.entry?.id ?? "";
+} catch {
+  // starlightRoute is unavailable outside Starlight pages (e.g. llms.txt rendering).
+}
 const firstSegment = entryId.split("/")[0] ?? "";
 const version = /^\d+\./.test(firstSegment) ? firstSegment : "current";
 const url = withBase(`/downloads/code-components/${version}/${project}.zip`);

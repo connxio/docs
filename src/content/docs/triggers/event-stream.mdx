@@ -1,0 +1,80 @@
+---
+title: "Event Streams"
+trigger_group: "Event"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Event Streams let multiple integrations consume events from a shared source. Connxio reads the source once and makes its events available to each consumer integration.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, and BOM removal.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Integration: Shared order stream # required event stream source integration
+Filters: # optional CxMaL boolean expressions
+  - "'{file:orderType}' == 'Wholesale'"
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: EventStreamConsumer
+properties:
+  sourceId: "00000000-0000-0000-0000-000000000000" # required source integration ID
+  filters: # optional CxMaL boolean expressions
+    - "'{file:orderType}' == 'Wholesale'"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "EventStreamConsumer",
+  "properties": {
+    "sourceId": "00000000-0000-0000-0000-000000000000",
+    "filters": [
+      "'{file:orderType}' == 'Wholesale'"
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Consumer settings
+
+Open or create an integration, click **Add Trigger**, and select **Event Stream**. Configure the settings below, then add the actions that process the events.
+
+### `Integration`
+
+The event stream source integration this consumer receives events from.
+
+- **Field:** `properties.sourceId`
+- **Type:** `string` *(UUID, required)*
+- **Example:** `sourceId: "00000000-0000-0000-0000-000000000000"`
+
+### `Filters`
+
+Inclusive filters written as [CxMaL](/cxmal/connxio-macro-language/) boolean expressions. Use them to select which events the consumer processes. Filters support all CxMaL functionality, including file content and metadata access.
+
+- **Field:** `properties.filters`
+- **Type:** `string[]` *(optional)*
+- **Example:**
+  ```yaml
+  filters:
+    - "'{file:orderType}' == 'Wholesale'"
+  ```
+
+You can create multiple consumer integrations for the same event stream, each with its own filters and actions.
+
+## Create an event stream
+
+Configure a trigger for your external source, then right-click the trigger and select **Convert to event stream**. Connxio removes other actions configured on the source. Click **Save** or **Create** to save the event stream.
+
+In the integration configuration model, an event stream producer trigger uses `type: EventStream` (`properties.sourceAdapterType`, `properties.sourceConnectionProperties`, and Connxio-managed `properties.consumerIntegrationIds`), while consumer triggers reference that producer integration by ID via `type: EventStreamConsumer` and `properties.sourceId`.

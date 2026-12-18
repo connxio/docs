@@ -1,0 +1,393 @@
+---
+title: "HTTP"
+action_group: "HTTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Use the HTTP action to send message content to an API, collect response data for later actions, or replace the current content with the response. Use [CxMaL](/cxmal/connxio-macro-language/) in the URL, body, or header values to include message content and metadata dynamically.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Request settings
+Method: POST # required: GET, POST, PUT, PATCH, DELETE, etc.
+URL: https://example.com/api/messages # required
+Authorization: my-http-auth # optional HTTP security configuration
+Headers:
+  Content-Type: application/json
+  Accept: application/json
+Body: "" # used when Use content as request body is false
+Variable name: Customer # optional data collection key
+
+# REST settings
+Custom timeout (seconds): 60 # 10-180; default: 60
+Handle response as binary: false # default: false
+Use content as request body: true # default: false
+Use response as content: false # default: false
+Use date delta: false # default: false
+Sequential delivery: false # default: false
+
+# Advanced error handling (optional)
+Status codes: "401-409, 503"
+Action: Redirect to secondary endpoint # Terminate on error, Redirect to secondary endpoint, or Continue on error
+Status: Error # optional custom log status
+Retry: true # default: false
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: REST
+properties:
+  httpVerb: "POST" # required
+  endpointURL: "https://example.com/api/messages" # required
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # optional security configuration id
+  headers:
+    Content-Type: "application/json"
+    Accept: "application/json"
+  body: "" # used when useContentAsRequestBody is false
+  variableName: "Customer" # optional data collection key
+  customTimeout: 60 # 10-180 seconds; default: 60
+  handleResponseAsBinary: false # default: false
+  useContentAsRequestBody: true # default: false
+  useResponsAsContent: false # default: false
+  useDateDelta: false # default: false
+  restResponseErrorHandlingRules: # optional status-code rules
+    - statusCodes: "401-409, 503"
+      action: RedirectToSecondary # Terminate, RedirectToSecondary, or ContinueOnError
+      customStatus: "Error"
+      retry: true
+  restConnectionPropertiesSecondary: # used when a rule sets action to RedirectToSecondary
+    httpVerb: "POST"
+    endpointURL: "https://backup.example.com/api/messages"
+    webhookConnectionId: "00000000-0000-0000-0000-000000000000"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "REST",
+  "properties": {
+    "httpVerb": "POST",
+    "endpointURL": "https://example.com/api/messages",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "variableName": "Customer",
+    "customTimeout": 60,
+    "handleResponseAsBinary": false,
+    "useContentAsRequestBody": true,
+    "useResponsAsContent": false,
+    "useDateDelta": false,
+    "restResponseErrorHandlingRules": [
+      {
+        "statusCodes": "401-409, 503",
+        "action": "RedirectToSecondary",
+        "customStatus": "Error",
+        "retry": true
+      }
+    ],
+    "restConnectionPropertiesSecondary": {
+      "httpVerb": "POST",
+      "endpointURL": "https://backup.example.com/api/messages",
+      "webhookConnectionId": "00000000-0000-0000-0000-000000000000"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Request settings
+
+### `Method`
+
+The HTTP method to use when calling the endpoint.
+
+- **Field:** `properties.httpVerb`
+- **Type:** `string` *(required)*
+- **Default:** `"POST"`
+- **Example:** `httpVerb: "POST"`
+
+### `URL`
+
+The target endpoint URL to call. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.endpointURL`
+- **Type:** `string` *(required)*
+- **Example:** `endpointURL: "https://example.com/api/messages"`
+
+### `Authorization`
+
+Select the [security configuration](/integrations/security-configurations/) used to authenticate the request, if required by the endpoint. Use **+** in the portal to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(optional)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Headers`
+
+Additional request headers required by the endpoint, such as authentication or content-type headers. Header values support [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.headers`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  headers:
+    Content-Type: "application/json"
+    Accept: "application/json"
+  ```
+
+### `Body`
+
+The content to send in the request body when `Use content as request body` is disabled. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.body`
+- **Type:** `string` *(optional)*
+- **Example:** `body: "{\"orderId\": \"{file:id}\"}"`
+
+### `Variable name`
+
+Stores the response body in metadata data collection under this key. Reference it in later steps using [the data collection macro](/cxmal/macros/datacollection/) or a script/code component. Cannot contain spaces.
+
+- **Field:** `properties.variableName`
+- **Type:** `string` *(optional)*
+- **Example:** `variableName: "Customer"`
+
+## REST settings
+
+### `Custom timeout (seconds)`
+
+How long to wait for the endpoint to respond before the request times out, in seconds (`10` to `180`).
+
+- **Field:** `properties.customTimeout`
+- **Type:** `integer` *(optional)*
+- **Default:** `60`
+- **Example:** `customTimeout: 60`
+
+### `Handle response as binary`
+
+Enable to handle the response body as Base64-encoded binary data rather than text.
+
+- **Field:** `properties.handleResponseAsBinary`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `handleResponseAsBinary: false`
+
+### `Use content as request body`
+
+Enable to send the current message content as the request body instead of `properties.body`.
+
+- **Field:** `properties.useContentAsRequestBody`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useContentAsRequestBody: true`
+
+### `Use response as content`
+
+Enable to replace the current message content with the response body. Subsequent actions receive this content.
+
+- **Field:** `properties.useResponsAsContent`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useResponsAsContent: false`
+
+### `Use date delta`
+
+Enables a date value that advances between runs. Use it in the URL, body, or a header to request data from a starting date. See [Date delta](#date-delta) for details.
+
+- **Field:** `properties.useDateDelta`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useDateDelta: true`
+
+### `Sequential delivery` (`intervalOptions.useInterval`)
+
+Enable to deliver one message at a time within a correlation group. See [Sequential delivery](#sequential-delivery) for grouping and retry settings.
+
+- **Field:** `intervalOptions.useInterval`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useInterval: true`
+
+## Date delta
+
+With **Use date delta** enabled, use the date macro's `UseDateTimeDelta` option in the request URL, body, or a header value. It provides a starting date for the request and advances to the current date and time on the next run.
+
+See the [date macro](/cxmal/macros/date/) for syntax and formatting options.
+
+## Sequential delivery
+
+Enable **Sequential delivery** (`intervalOptions`) to limit a correlation group to one message at a time, waiting for the current message and optional delivery delay before picking up the next message. Delivery is sequential at this action, but arrival order from earlier pipeline steps is not guaranteed.
+
+See [Sequential delivery](/actions/general-settings/#sequential-delivery) and [Correlation types](/actions/general-settings/#throttling) for the `intervalOptions` fields (`pollingIntervalInSeconds`, `sequentialDeliveryCorrelationType`, and `retryOptions`).
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Advanced error handling
+
+Add rules in the **Advanced error handling** tab (`properties.restResponseErrorHandlingRules`) to control how specific unsuccessful HTTP responses are handled. Responses without a matching rule follow the default [retry behavior](#retry).
+
+### `Status codes`
+
+The HTTP status codes that match the rule. Separate codes with commas and use a hyphen for an inclusive range.
+
+- **Field:** `properties.restResponseErrorHandlingRules[].statusCodes`
+- **Type:** `string` *(required)*
+- **Example:** `statusCodes: "401-409, 503"`
+
+### `Action`
+
+How Connxio handles a response matching `Status codes`.
+
+- **Field:** `properties.restResponseErrorHandlingRules[].action`
+- **Type:** `"Terminate"` | `"RedirectToSecondary"` | `"ContinueOnError"` *(required)*
+- **Example:** `action: "RedirectToSecondary"`
+
+Values:
+
+- `Terminate on error` (`"Terminate"`): Stops processing the message.
+- `Redirect to secondary endpoint` (`"RedirectToSecondary"`): Sends the request to a configured fallback endpoint. See [Fallback](#fallback).
+- `Continue on error` (`"ContinueOnError"`): Allows processing to continue despite the matching error response.
+
+### `Status`
+
+A custom log status recorded when the rule matches. Leave empty to use the default `Error` status.
+
+- **Field:** `properties.restResponseErrorHandlingRules[].customStatus`
+- **Type:** `string` *(optional)*
+- **Default:** `"Error"`
+- **Example:** `customStatus: "Error"`
+
+### `Retry` (`retry`)
+
+Enable to run the default retry pattern before applying the rule's action. When disabled, the rule's action runs immediately.
+
+- **Field:** `properties.restResponseErrorHandlingRules[].retry`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `retry: true`
+
+### Fallback
+
+Configure a secondary endpoint (`properties.restConnectionPropertiesSecondary`, containing `httpVerb`, `endpointURL`, `webhookConnectionId`, and optional `headers`) for rules that use **Redirect to secondary endpoint**. For example, use a backup service or an endpoint that places the message in a recovery queue. A successful `2xx` response completes delivery successfully; unsuccessful responses are subject to the configured error and retry handling.
+
+## Logging
+
+Connxio adds an `InterchangeId` header to outgoing requests so the receiving system can include it in its logs.
+
+If the endpoint needs the ID elsewhere, include it in the content using a [code component](/integrations/code-components/) or add it to the URL with [CxMaL](/cxmal/connxio-macro-language/), for example:
+
+```text
+https://example.com/api/messages?InterchangeId={interchange}
+```
+
+## Retry
+
+The default retry behavior depends on the HTTP response or network error. Advanced error-handling rules and sequential-delivery retry settings can change this behavior. See [Retry](/integrations/retry/) for endpoint and backoff retry details.
+
+### HTTP status codes
+
+| Status code | Description           | Default retry behavior                                     |
+| ----------- | --------------------- | ---------------------------------------------------------- |
+| 400         | Bad Request           | Not retried. The payload does not change between attempts. |
+| 404         | Not Found             | Not retried.                                               |
+| 408         | Request Timeout       | Endpoint retry only.                                       |
+| 409         | Conflict              | Not retried.                                               |
+| 429         | Too Many Requests     | Endpoint retry only.                                       |
+| 500         | Internal Server Error | Backoff and endpoint retry.                                |
+| 502         | Bad Gateway           | Backoff and endpoint retry.                                |
+| 503         | Service Unavailable   | Backoff and endpoint retry.                                |
+| 504         | Gateway Timeout       | Endpoint retry only.                                       |
+
+Other unsuccessful status codes are not retried by default unless fallback handling is configured.
+
+### Network errors
+
+| Error                   | Default retry behavior                                              | What to check                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| AuthenticationException | Not retried.                                                        | Verify the endpoint's certificates and security configuration.                                                                 |
+| HttpRequestException    | Backoff retry, except for authentication errors handled separately. | Check the endpoint's network connectivity and error logs.                                                                      |
+| TaskCanceledException   | Backoff retry only.                                                 | Check response times. The endpoint may have processed the request before the timeout, so retries can cause duplicate delivery. |
+| SocketException         | Backoff retry only.                                                 | Check for connections closing unexpectedly or endpoint timeouts.                                                               |
+| IOException             | Backoff retry only.                                                 | Review logs for HTTP communication errors.                                                                                     |
+
+## Limitations
+
+The receiving endpoint must be available and responsive for delivery to succeed. Check its authentication, timeout, and rate-limit requirements when configuring the action.
+
+## Receive content as bytes
+
+If the receiving API expects binary request content, use the `application/octet-stream` content type and read the request body as bytes. This concerns the outgoing request; **Handle response as binary** controls how Connxio handles the response from the endpoint.
+
+The easiest way to receive bytes as body in a C# API is to receive the body directly. Below is an example of this method:
+
+```csharp
+[HttpPost]
+public async Task<IActionResult> Post()
+{
+    byte[] contentBytes;
+
+    using (var memoryStream = new MemoryStream())
+    {
+        await Request.Body.CopyToAsync(memoryStream);
+        contentBytes = memoryStream.ToArray();
+    }
+
+    // Do something
+    return Ok("foo bar");
+}
+```
+
+Note that this method requires you to not receive anything in the controller method.
+
+The other option is to create your own InputFormatter, this tells the model-binder how to handle binary content and receives it as a `byte[]` directly. Below is an example of the InputFormatter in question:
+
+```csharp
+public class BinaryInputFormatter : InputFormatter
+{
+    const string binaryContentType = "application/octet-stream";
+    const int bufferLength = 16384;
+
+    public BinaryInputFormatter()
+    {
+        SupportedMediaTypes.Add(MediaTypeHeaderValue.Parse(binaryContentType));
+    }
+
+    public async override Task<InputFormatterResult> ReadRequestBodyAsync(InputFormatterContext context)
+    {
+        using (MemoryStream ms = new MemoryStream(bufferLength))
+        {
+            await context.HttpContext.Request.Body.CopyToAsync(ms);
+            object result = ms.ToArray();
+            return await InputFormatterResult.SuccessAsync(result);
+        }
+    }
+
+    protected override bool CanReadType(Type type)
+    {
+        if (type == typeof(byte[]))
+            return true;
+        else
+            return false;
+    }
+}
+```
+
+Add the formatter to your startup. For .net core this is done in the `AddMvc` method, this may vary for other .net frameworks.
+
+When the InputFormatter is added you simply receive the content as `byte[]` in your controller.

@@ -1,0 +1,218 @@
+---
+title: "General settings"
+description: "Shared CxAction settings available across Connxio actions, including name, enabled state, conditions, output format, output encoding, and execution order."
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Every action (`CxAction`) in Connxio includes shared settings for identifying the step, controlling whether and when it runs, and configuring the outgoing message format. Actions that send or write data to an external system also include `Output encoding`.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Name: Convert to XML # required
+Enabled: true # default: true
+Condition: 1 == 1 # optional CxMaL boolean expression
+Output format: xml # optional; default: inherited from parent
+Output encoding: utf-8 # external transfer actions only; default: inherited from parent
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+id: convert-to-xml # unique key in actions dictionary
+type: ConvertFormat # ActionType enum
+name: Convert to XML # required
+enabled: true # default: true
+condition: "1 == 1" # optional CxMaL boolean expression
+outputFormat: "xml" # optional; inherited if omitted
+outputEncoding: "utf-8" # optional; external transfer actions only
+scopeId: null # optional enclosing Scope action id
+runAfter: # preceding action id -> accepted outcomes
+  previous-action:
+    - Succeeded # Succeeded, Failed, or Skipped
+properties: {} # action-specific properties object
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "id": "convert-to-xml",
+  "type": "ConvertFormat",
+  "name": "Convert to XML",
+  "enabled": true,
+  "condition": "1 == 1",
+  "outputFormat": "xml",
+  "outputEncoding": "utf-8",
+  "runAfter": {
+    "previous-action": ["Succeeded"]
+  },
+  "properties": {}
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Name`
+
+The display name used to identify the action on the integration canvas and in logs.
+
+- **Field:** `name`
+- **Type:** `string` *(required)*
+- **Example:** `name: "Convert to XML"`
+
+### `Enabled`
+
+Enables or disables the action. When `false`, the action is skipped during execution and its input content passes through unchanged.
+
+- **Field:** `enabled`
+- **Type:** `boolean`
+- **Default:** `true`
+- **Example:** `enabled: true`
+
+### `Condition`
+
+A [CxMaL](/cxmal/connxio-macro-language/) boolean expression evaluated before the action runs. The expression must evaluate to `true` for the action to execute; if `false`, the action is skipped (`Skipped`). Leave empty or `null` to run unconditionally.
+
+- **Field:** `condition`
+- **Type:** `string` *(optional)*
+- **Example:** `condition: "1 == 1"`
+
+### `Output format`
+
+The format of the outgoing message. Inherited from the nearest ancestor [Scope](/actions/scope/) or trigger unless set on this action.
+
+- **Field:** `outputFormat`
+- **Type:** `string` *(optional)*
+- **Default:** inherited from parent
+- **Example:** `outputFormat: "json"`
+
+### `Output encoding`
+
+The character [encoding](/integrations/encoding/) of the outgoing message. Used by actions that transfer data to an external system (such as HTTP, FTP/SFTP, Azure Storage, Service Bus, Dataverse, and Email). Inherited from the parent unless set on this action.
+
+- **Field:** `outputEncoding`
+- **Type:** `string` *(optional)*
+- **Default:** inherited from parent
+- **Example:** `outputEncoding: "utf-8"`
+
+### `Run after`
+
+Maps preceding action IDs to the outcomes under which this action should run. An empty map (`{}`) makes the action an entry step within its scope.
+
+- **Field:** `runAfter`
+- **Type:** `Record<string, ("Succeeded" | "Failed" | "Skipped")[]>`
+- **Default:** `{}`
+- **Example:**
+  ```yaml
+  runAfter:
+    prepare-message:
+      - Succeeded
+      - Skipped
+  ```
+
+## Duplicate detection
+
+Outbound delivery actions (such as HTTP, Dataverse, FTP/SFTP, Email, Service Bus, and Azure Storage) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Terminate on duplicate: true # default: false
+Termination status: Terminated # optional; default: Terminated
+Time to live (minutes): 7200 # optional; default: 7200 (5 days)
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+duplicateDetectionOptions:
+  terminateOnDuplicate: true # default: false
+  terminationStatus: "Terminated" # optional; default: "Terminated"
+  entryTtlMinutes: 7200 # optional; default: 7200 (5 days)
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "duplicateDetectionOptions": {
+    "terminateOnDuplicate": true,
+    "terminationStatus": "Terminated",
+    "entryTtlMinutes": 7200
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+- **`Terminate on duplicate`** (`duplicateDetectionOptions.terminateOnDuplicate`, `boolean`): Terminates a message if identical content was already processed within the configured TTL.
+- **`Termination status`** (`duplicateDetectionOptions.terminationStatus`, `string`, optional): Log status recorded when a duplicate is terminated. Defaults to `"Terminated"`.
+- **`Time to live (minutes)`** (`duplicateDetectionOptions.entryTtlMinutes`, `integer`, optional): How long duplicate-detection records are retained, in minutes. Defaults to `7200` (5 days).
+
+## Sequential delivery
+
+HTTP and GraphQL actions can enable **Sequential delivery** (`intervalOptions`) to limit a correlation group to one message at a time, waiting for the current message and optional delivery delay before picking up the next message.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Correlation type: Adapter # Adapter, Security configuration, or Integration
+Delivery delay: 0 # delay in seconds after processing; default: 0
+Disable failure retry: false # default: false
+Retry on non-transient failures: false # default: false
+Failure retry interval (seconds): 60 # default: 60
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+intervalOptions:
+  useInterval: true
+  pollingIntervalInSeconds: 0 # delivery delay in seconds
+  sequentialDeliveryCorrelationType: Adapter # Adapter, SecurityConfig, or Integration
+  retryOptions:
+    turnOffFailureRetry: false
+    retryOnNonTransientFailures: false
+    failureRetryIntervalSeconds: 60
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "intervalOptions": {
+    "useInterval": true,
+    "pollingIntervalInSeconds": 0,
+    "sequentialDeliveryCorrelationType": "Adapter",
+    "retryOptions": {
+      "turnOffFailureRetry": false,
+      "retryOnNonTransientFailures": false,
+      "failureRetryIntervalSeconds": 60
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+### Correlation types \{#throttling\}
+
+- **`Adapter`** (`"Adapter"`): Each action has its own delivery group and is throttled independently (default).
+- **`Security configuration`** (`"SecurityConfig"`): Actions sharing the same security configuration and correlation type share a delivery group.
+- **`Integration`** (`"Integration"`): HTTP and GraphQL actions using this correlation type within the same integration share a delivery group.

@@ -1,0 +1,153 @@
+---
+title: "Azure Blob"
+trigger_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure Blob trigger retrieves blobs from an Azure Storage container for subsequent actions. To react to blob events rather than polling on a schedule, use the [Azure Event Grid](/triggers/event-grid/) trigger.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-storage-connection # required: Connection String or Azure Credential
+Container Name: incoming-blobs # required
+Use data lake: false # default: false
+# Directory: incoming # required when Use data lake is enabled
+
+# Advanced settings
+Pick limit: 100 # optional max blobs per pickup
+File pick sort method: None # None, Text, or Date (shown when Pick limit is set)
+Regex filter: "^order_.*\\.json$" # optional C# regex filter
+Wrapper: None # None, Json, or Xml
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageBlob
+intervalExpression: "*/5 * * * *"
+wrapperType: None # None, Json, or Xml
+properties:
+  type: "blob"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  securityConfigType: ConnectionString # ConnectionString or AzureCredential
+  containerName: "incoming-blobs" # required
+  useDataLake: false # default: false
+  # directory: "incoming" # required when useDataLake is true
+  filePickLimit: 100 # optional
+  filePickSortType: "None" # "None", "Text", or "Date"
+  regexFilter: "^order_.*\\.json$" # optional C# regular expression
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageBlob",
+  "intervalExpression": "*/5 * * * *",
+  "wrapperType": "None",
+  "properties": {
+    "type": "blob",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "securityConfigType": "ConnectionString",
+    "containerName": "incoming-blobs",
+    "useDataLake": false,
+    "filePickLimit": 100,
+    "filePickSortType": "None",
+    "regexFilter": "^order_.*\\.json$"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) containing the connection properties for your Azure Storage account. Supports [Connection string](/integrations/security-configurations/connection-string/) (`"ConnectionString"`) and [Azure Credential](/integrations/security-configurations/azure-credential/) (`"AzureCredential"`). Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId` (paired with `properties.securityConfigType`)
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Container Name`
+
+The container to retrieve blobs from. The container must already exist; Connxio does not create it. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "incoming-blobs"`
+
+### `Use data lake`
+
+Enables Azure Data Lake Storage (ADLS Gen2) support for directory handling and blob indexing. When enabled, you must also specify `Directory`.
+
+- **Field:** `properties.useDataLake`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useDataLake: true`
+
+### `Directory`
+
+Shown and required when `Use data lake` is enabled. The directory within the container to retrieve files from. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.directory`
+- **Type:** `string` *(required when `useDataLake` is `true`)*
+- **Example:** `directory: "incoming"`
+
+## Advanced settings
+
+### `Pick limit`
+
+The maximum number of blobs to retrieve per pickup. Use this to limit the load on receiving services.
+
+- **Field:** `properties.filePickLimit`
+- **Type:** `integer` *(optional)*
+- **Example:** `filePickLimit: 100`
+
+### `File pick sort method`
+
+Shown when `Pick limit` is set. Controls how blobs are sorted before applying the pick limit.
+
+- **Field:** `properties.filePickSortType`
+- **Type:** `"None"` | `"Text"` | `"Date"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `filePickSortType: "Date"`
+
+Values:
+
+- `None` (`"None"`): Uses the storage listing order without sorting.
+- `Text` (`"Text"`): Sorts blobs alphabetically by file name.
+- `Date` (`"Date"`): Sorts blobs chronologically by creation timestamp.
+
+### `Regex filter`
+
+An inclusive filter that selects only matching blobs. Matched against the blob name using C# regular expression syntax. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.regexFilter`
+- **Type:** `string` *(optional)*
+- **Example:** `regexFilter: "^order_.*\\.json$"`
+
+### `Wrapper`
+
+Choose `Json`, `Xml`, or `None` to match the incoming message. A wrapper carries metadata around the message content. See [Wrapper](/interaction/wrappers/) for details.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`
+
+## Retry
+
+If a scheduled pickup fails before the message is retrieved, Connxio retries every 60 seconds until pickup succeeds, even when the configured trigger interval is longer.
+
+After pickup, Connxio cannot guarantee that a message can be returned to external storage. Failures at this stage use the catastrophic retry handling described in [Retry](/integrations/retry/).

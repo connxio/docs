@@ -1,0 +1,207 @@
+---
+title: "FTP and SFTP"
+action_group: "FTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The FTP and SFTP actions send message content as files to a server. Enable batch processing to queue files and deliver them on a schedule with fewer server connections. The settings below apply to both FTP and SFTP unless otherwise specified.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-sftp-server # required FTP or SFTP security configuration
+Directory: /my/directory # required
+
+# SFTP / FTP settings
+Operation: Upsert # SFTP non-batch only: Upsert or Append; default: Upsert
+File name: "{filename}" # optional CxMaL file name pattern
+
+# Batch processing (optional)
+Batch processing: false # default: false
+Batch interval: "*/5 * * * *" # cron expression when Batch processing is true
+Batch size: 100 # 1-1000
+Disable failure retry: false # default: false
+Retry on non-transient failures: false # default: false
+Failure retry interval (seconds): 60 # minimum 60
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: SFTP # SFTP or FTP
+properties:
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration id
+  directory: "/my/directory" # required destination directory
+  outboundFilenamePattern: "{filename}" # optional CxMaL file name pattern
+  actionOperation: Upsert # SFTP non-batch only: Upsert or Append
+intervalOptions: # optional batch processing settings
+  useInterval: false # set true to enable batch delivery
+  intervalExpression: "*/5 * * * *" # cron schedule when useInterval is true
+  batchSize: 100 # 1-1000 files per batch
+  retryOptions:
+    turnOffFailureRetry: false
+    retryOnNonTransientFailures: false
+    failureRetryIntervalSeconds: 60
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "SFTP",
+  "properties": {
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "directory": "/my/directory",
+    "outboundFilenamePattern": "{filename}",
+    "actionOperation": "Upsert"
+  },
+  "intervalOptions": {
+    "useInterval": false,
+    "intervalExpression": "*/5 * * * *",
+    "batchSize": 100,
+    "retryOptions": {
+      "turnOffFailureRetry": false,
+      "retryOnNonTransientFailures": false,
+      "failureRetryIntervalSeconds": 60
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) containing the connection properties for your FTP or SFTP server. Use **+** in the portal to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Directory`
+
+The destination directory on the server. Include a leading forward slash (`/`) unless your server setup requires a relative path. Cannot have leading or trailing spaces.
+
+- **Field:** `properties.directory`
+- **Type:** `string` *(required)*
+- **Example:** `directory: "/my/directory"`
+
+## SFTP settings
+
+The same file settings are available under **FTP settings** for an FTP action.
+
+### `File name`
+
+The name of the file to write on the server. Use [CxMaL](/cxmal/connxio-macro-language/) macros to build a dynamic file name from message content or metadata.
+
+- **Field:** `properties.outboundFilenamePattern`
+- **Type:** `string` *(optional)*
+- **Example:** `outboundFilenamePattern: "{filename}"`
+
+## Batch processing
+
+Batch processing sends each message as a separate file. To combine messages into one file, use a [Batching action](/actions/batching/) before delivery.
+
+### `Batch processing` (`intervalOptions.useInterval`)
+
+Enable to queue files and deliver them in batches on a schedule. This reduces the number of connections to the receiving server. When disabled, files are sent individually using a separate connection for each file.
+
+- **Field:** `intervalOptions.useInterval`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useInterval: true`
+
+### `Batch interval`
+
+With **Batch processing** enabled, use a cron expression to choose when Connxio delivers queued files. For example, `*/5 * * * *` runs every five minutes. See [Triggering Interval](/integrations/triggering-interval/) for cron syntax and more examples.
+
+- **Field:** `intervalOptions.intervalExpression`
+- **Type:** `string` *(cron expression, used when `useInterval` is `true`)*
+- **Example:** `intervalExpression: "*/5 * * * *"`
+
+### Batch settings
+
+The following settings apply when **Batch processing** is enabled. Connxio retrieves queued files at the configured interval and delivers them as a batch. Failed files are added to failure handling after the batch finishes. Very large or long-running batches can time out; choose a batch size suited to the server's capacity.
+
+### `Batch size`
+
+The maximum number of files to retrieve from the queue for each batch. A batch contains fewer files if fewer are waiting. Batches support up to `1000` files.
+
+- **Field:** `intervalOptions.batchSize`
+- **Type:** `integer` *(optional, `1`–`1000`)*
+- **Example:** `batchSize: 100`
+
+### `Disable failure retry`
+
+Enable to disable the separate failure retry schedule. Batch processing continues on its normal schedule even after errors.
+
+- **Field:** `intervalOptions.retryOptions.turnOffFailureRetry`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `turnOffFailureRetry: false`
+
+### `Retry on non-transient failures`
+
+Enable to retry all errors, including failures normally classified as non-retryable.
+
+- **Field:** `intervalOptions.retryOptions.retryOnNonTransientFailures`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `retryOnNonTransientFailures: false`
+
+### `Failure retry interval (seconds)`
+
+The interval between retries after a batch error, in seconds. This replaces the normal batch schedule during failure retries. The minimum value is `60` seconds.
+
+- **Field:** `intervalOptions.retryOptions.failureRetryIntervalSeconds`
+- **Type:** `integer` *(optional)*
+- **Default:** `60`
+- **Example:** `failureRetryIntervalSeconds: 60`
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Non-batch operations
+
+For non-batch SFTP configurations (`intervalOptions.useInterval` disabled), choose how files are written on the server:
+
+### `Operation`
+
+Controls whether an SFTP action creates/overwrites files or appends to existing files.
+
+- **Field:** `properties.actionOperation`
+- **Type:** `"Upsert"` | `"Append"` *(optional, SFTP only)*
+- **Default:** `"Upsert"`
+- **Example:** `actionOperation: "Upsert"`
+
+Values:
+
+- `Upsert` (`"Upsert"`): The default operation. Creates a file or replaces an existing file with the same name.
+- `Append` (`"Append"`): Creates a file if it does not exist, or adds the current payload to the end of an existing file. No line breaks or other separators are added automatically; include them in the content if needed.
+
+:::caution[Append support]
+If the server does not support append, the file can be overwritten instead. Confirm support with the server administrator or test the behavior before using append.
+:::
+
+## Retry
+
+FTP and SFTP delivery uses backoff retry. When batch processing is enabled, its failure retry settings control the batch retry schedule. See [Retry](/integrations/retry/) for retry configuration and message failure handling.
+
+## Limitations
+
+FTP and SFTP servers can interrupt connections or reject new connections when traffic exceeds their capacity. Use batch processing to reduce connection overhead, and configure the batch size and interval to suit the server.
+
+Batch processing is asynchronous. For the [synchronous API pipeline](/triggers/api/#synchronous-communication), disable batch processing. Synchronous FTP/SFTP delivery is limited to one API request every 10 seconds.

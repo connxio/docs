@@ -1,0 +1,119 @@
+---
+title: "General settings"
+description: "Shared CxTrigger settings available across Connxio triggers, including name, enabled state, input format, input encoding, BOM removal, schedule interval, and message wrappers."
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Every trigger (`CxTrigger`) in Connxio includes shared settings for naming the trigger, controlling whether it is active, and defining the format and encoding of incoming messages. Polling triggers also configure a cron schedule (`intervalExpression`), and adapters that accept wrapped payloads include `wrapperType`.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Name: Receive orders # required
+Enabled: true # default: true
+Input format: json # required: json, xml, text, etc.
+Input encoding: utf-8 # required: utf-8, utf-16, iso-8859-1, etc.
+Remove BOM: false # default: false
+Trigger interval: "*/5 * * * *" # polling triggers only (cron expression)
+Wrapper: None # None, Json, or Xml (where supported)
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+id: receive-orders # unique trigger id
+type: REST # ActionType enum
+name: Receive orders # required
+enabled: true # default: true
+inputFormat: "json" # falls back to integration messageInboundFormat if omitted
+inputEncoding: "utf-8" # falls back to integration messageInboundEncoding if omitted
+removeBom: false # default: false
+intervalExpression: "*/5 * * * *" # polling triggers only
+wrapperType: None # None, Json, or Xml
+properties: {} # trigger-specific connection properties
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "id": "receive-orders",
+  "type": "REST",
+  "name": "Receive orders",
+  "enabled": true,
+  "inputFormat": "json",
+  "inputEncoding": "utf-8",
+  "removeBom": false,
+  "intervalExpression": "*/5 * * * *",
+  "wrapperType": "None",
+  "properties": {}
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Name`
+
+The display name used to identify the trigger on the integration canvas and in logs.
+
+- **Field:** `name`
+- **Type:** `string` *(required)*
+- **Example:** `name: "Receive orders"`
+
+### `Enabled`
+
+Enables or disables the trigger.
+
+- **Field:** `enabled`
+- **Type:** `boolean`
+- **Default:** `true`
+- **Example:** `enabled: true`
+
+### `Input format`
+
+The format of the incoming message content (such as `json` or `xml`). Falls back to the integration's `messageInboundFormat` if unset.
+
+- **Field:** `inputFormat`
+- **Type:** `string` *(required)*
+- **Example:** `inputFormat: "json"`
+
+### `Input encoding`
+
+The character [encoding](/integrations/encoding/) of the incoming message. Falls back to the integration's `messageInboundEncoding` if unset.
+
+- **Field:** `inputEncoding`
+- **Type:** `string` *(required)*
+- **Example:** `inputEncoding: "utf-8"`
+
+### `Remove BOM`
+
+Removes a leading byte order mark (BOM) from the incoming message before downstream actions process it.
+
+- **Field:** `removeBom`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `removeBom: false`
+
+### `Trigger interval`
+
+Controls when polling triggers (such as HTTP, GraphQL, FTP/SFTP, Email, Azure Storage, and Time Trigger) run using a cron expression. See [Triggering interval](/integrations/triggering-interval/) for syntax and an interactive cron tester.
+
+- **Field:** `intervalExpression`
+- **Type:** `string` *(cron expression)*
+- **Example:** `intervalExpression: "*/5 * * * *"`
+
+### `Wrapper`
+
+Matches incoming messages wrapped in a Connxio [message wrapper](/interaction/wrappers/) carrying metadata or an interchange ID alongside the payload.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"`
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`

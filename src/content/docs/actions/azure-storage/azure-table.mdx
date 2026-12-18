@@ -1,0 +1,74 @@
+---
+title: "Azure Table"
+action_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure Table action writes message data to an Azure Storage table.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Security configuration: my-storage-connection # required: Connection String
+Table name: Orders # required
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageTable
+properties:
+  type: "table"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  containerName: "Orders" # required table name
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageTable",
+  "properties": {
+    "type": "table",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "containerName": "Orders"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) ([Connection string](/integrations/security-configurations/connection-string/)) containing the connection properties for your Azure Storage account. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Table name`
+
+The table to write data to. The table must already exist. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "Orders"`
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Retry
+
+See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.

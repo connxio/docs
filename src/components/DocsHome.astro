@@ -1,0 +1,530 @@
+---
+const paths = [
+  {
+    number: "01",
+    title: "Build your first integration",
+    description:
+      "Choose a trigger, connect your actions, and send a test message.",
+    links: [
+      ["Getting started", "/integrations/getting-started/"],
+      ["Browse triggers", "/triggers/"],
+      ["Browse actions", "/actions/"],
+      ["Set up credentials", "/integrations/security-configurations/"],
+    ],
+  },
+  {
+    number: "02",
+    title: "Make the flow your own",
+    description:
+      "Work with message content, call other systems, and decide which steps run.",
+    links: [
+      ["Write a script", "/actions/script/"],
+      ["Call an HTTP endpoint", "/actions/http/"],
+      ["Use dynamic values with CxMaL", "/cxmal/connxio-macro-language/"],
+      ["Group actions with scopes", "/actions/scope/"],
+    ],
+  },
+  {
+    number: "03",
+    title: "Test, inspect, and troubleshoot",
+    description:
+      "Check the result, follow messages through the flow, and handle failures.",
+    links: [
+      ["Test your integrations", "/connxio-portal/testing/"],
+      ["Configure logging", "/integrations/logging/"],
+      ["Understand retries", "/integrations/retry/"],
+      ["Work with metadata", "/integrations/metadata/"],
+    ],
+  },
+];
+---
+
+<div class="docs-home not-content">
+  <header class="hero">
+    <p class="eyebrow">Documentation / by Evidi</p>
+    <h1>Connxio<span class="brand-dot">.</span></h1>
+    <p class="headline">
+      Connect your systems.<br />
+      Shape what happens next.
+    </p>
+    <p class="intro">
+      Build integrations with triggers and actions. Receive a message, prepare
+      its content, and send it where it needs to go.
+    </p>
+    <div class="hero-links">
+      <a class="primary" href="/integrations/getting-started/">
+        Create your first integration <span aria-hidden="true">→</span>
+      </a>
+      <a class="text-link" href="/actions/">
+        Explore actions
+        <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 19 19 5M5 5h14v14" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <section class="flow-section" aria-labelledby="flow-title">
+    <div class="section-heading">
+      <h2 id="flow-title">One message. Your flow.</h2>
+      <p>Explore the steps in an example integration.</p>
+    </div>
+    <div class="flow">
+      <a class="node" href="/triggers/api/">
+        <span class="node-label">Trigger</span>
+        <strong>Receive via API</strong>
+        <span>A message starts the flow.</span>
+        <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 19 19 5M5 5h14v14" />
+        </svg>
+      </a>
+      <span class="connector" aria-hidden="true">→</span>
+      <a class="node" href="/actions/script/">
+        <span class="node-label">Action</span>
+        <strong>Prepare with a script</strong>
+        <span>Shape the message content.</span>
+        <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 19 19 5M5 5h14v14" />
+        </svg>
+      </a>
+      <span class="connector" aria-hidden="true">→</span>
+      <div class="destinations">
+        <a class="node" href="/actions/azure-storage/azure-blob/">
+          <span class="node-label">Action · branch 1</span>
+          <strong>Store in Azure Blob</strong>
+          <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19 19 5M5 5h14v14" />
+          </svg>
+        </a>
+        <a class="node" href="/actions/http/">
+          <span class="node-label">Action · branch 2</span>
+          <strong>Send over HTTP</strong>
+          <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 19 19 5M5 5h14v14" />
+          </svg>
+        </a>
+      </div>
+    </div>
+    <p class="caption">
+      Prepare the message once, then let each branch deliver it independently.
+    </p>
+  </section>
+
+  <section class="guides" aria-labelledby="guides-title">
+    <h2 id="guides-title">What do you want to build?</h2>
+    {paths.map((path) => (
+      <div class="guide-row">
+        <span class="number" aria-hidden="true">{path.number}</span>
+        <div class="guide-description">
+          <h3>{path.title}</h3>
+          <p>{path.description}</p>
+        </div>
+        <ul class="link-list">
+          {path.links.map(([label, to]) => (
+            <li>
+              <a href={to}>
+                <span>{label}</span>
+                <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 19 19 5M5 5h14v14" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+
+  <aside class="migration" aria-labelledby="migration-title">
+    <span class="eyebrow">Already using Connxio?</span>
+    <h2 id="migration-title">Take your next step with actions.</h2>
+    <p>
+      See how subintegrations map to the new editor, rebuild your processing
+      paths, and check the results before switching.
+    </p>
+    <a class="text-link" href="/integrations/move-to-actions/">
+      Move to action based integrations
+      <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 19 19 5M5 5h14v14" />
+      </svg>
+    </a>
+    <a class="legacy-link" href="/integrations/getting-started/?editor=legacy">
+      Looking for the legacy getting started guide?
+    </a>
+  </aside>
+
+  <div class="api-reference">
+    <div>
+      <h2>Working with the API?</h2>
+      <p>Find endpoints, request schemas, and examples in the API reference.</p>
+    </div>
+    <a class="text-link" href="/reference/">
+      Open API reference
+      <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 19 19 5M5 5h14v14" />
+      </svg>
+    </a>
+  </div>
+</div>
+
+<style>
+  .docs-home {
+    color: var(--sl-color-text);
+    padding-bottom: 1rem;
+  }
+
+  .hero {
+    padding: 1.5rem 0 2.5rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-family: var(--sl-font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 6vw, 4.75rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin: 0.9rem 0 1.2rem;
+    color: var(--fg);
+  }
+
+  .brand-dot {
+    color: var(--cyan);
+  }
+
+  .headline {
+    font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin: 0 0 1rem;
+    color: var(--fg);
+  }
+
+  .intro {
+    max-width: 38rem;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    margin: 0;
+  }
+
+  .hero-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.2rem 1.75rem;
+    margin-top: 1.75rem;
+  }
+
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 44px;
+    background: var(--cyan);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 0 1.15rem;
+    font-size: 0.925rem;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--cyan-bright) 40%, transparent) inset,
+      0 8px 30px -10px color-mix(in srgb, var(--cyan) 55%, transparent);
+    transition: background-color 150ms ease;
+  }
+
+  .primary:hover {
+    background: var(--cyan-bright);
+  }
+
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--cyan);
+    font-weight: 500;
+    font-size: 0.925rem;
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .text-link:hover {
+    color: var(--cyan-bright);
+  }
+
+  .arrow {
+    display: inline-block;
+    flex-shrink: 0;
+    transition: transform 160ms ease;
+  }
+
+  .docs-home a:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .docs-home a:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 4px;
+  }
+
+  .flow-section {
+    padding: 1.8rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .docs-home h2 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 0.4rem;
+    color: var(--fg);
+  }
+
+  .section-heading p,
+  .caption {
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr 1.7rem 1.2fr 1.7rem 1.2fr;
+    align-items: center;
+    padding: 1.25rem 0;
+  }
+
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--ink-raised);
+    color: var(--fg-soft);
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .node:hover {
+    border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+    background: var(--raised);
+  }
+
+  .node-label {
+    font-family: var(--sl-font-mono);
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--subtle);
+    padding-right: 1.2rem;
+  }
+
+  .node strong {
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--fg);
+  }
+
+  .node > span:not(.node-label) {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .node .arrow {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.7rem;
+    font-size: 0.8rem;
+    color: var(--subtle);
+  }
+
+  .node:hover .arrow {
+    color: var(--cyan);
+  }
+
+  .connector {
+    text-align: center;
+    color: var(--subtle);
+  }
+
+  .destinations {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .guides {
+    padding-top: 2.75rem;
+  }
+
+  .guide-row {
+    display: grid;
+    grid-template-columns: 2rem 1fr 1fr;
+    column-gap: 1.4rem;
+    padding: 1.65rem 0;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .number {
+    color: var(--sl-color-gray-3);
+    font-size: 0.75rem;
+    padding-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .docs-home h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+    color: var(--sl-color-white);
+  }
+
+  .guide-description p {
+    color: var(--sl-color-gray-2);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    max-width: 25rem;
+    margin: 0;
+  }
+
+  .link-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .link-list li + li {
+    margin-top: 0.65rem;
+  }
+
+  .link-list a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.875rem;
+    color: var(--sl-color-text);
+    text-decoration: none;
+  }
+
+  .link-list a:hover {
+    color: var(--sl-color-white);
+  }
+
+  .link-list .arrow {
+    color: var(--sl-color-gray-3);
+  }
+
+  .migration {
+    margin-top: 2.75rem;
+    padding: 1.6rem 1.75rem;
+    background: color-mix(in srgb, var(--cyan) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
+    border-inline-start: 3px solid var(--cyan);
+    border-radius: 12px;
+  }
+
+  .migration h2 {
+    margin-top: 0.55rem;
+  }
+
+  .migration p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    max-width: 38rem;
+    margin: 0 0 1.1rem;
+  }
+
+  .legacy-link {
+    display: block;
+    width: fit-content;
+    margin-top: 1.1rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 3px;
+  }
+
+  .legacy-link:hover {
+    color: var(--cyan);
+  }
+
+  .api-reference {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    margin-top: 2.5rem;
+  }
+
+  .api-reference h2 {
+    font-size: 1.15rem;
+  }
+
+  .api-reference p {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+    margin: 0;
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      padding-top: 0.5rem;
+    }
+    .flow {
+      grid-template-columns: 1fr;
+      max-width: 28rem;
+      margin: 0 auto;
+    }
+    .connector {
+      transform: rotate(90deg);
+      padding: 0.3rem;
+    }
+    .destinations {
+      flex-direction: row;
+    }
+    .destinations .node {
+      flex: 1;
+    }
+    .guide-row {
+      grid-template-columns: 1.5rem 1fr;
+      gap: 0.8rem;
+    }
+    .link-list {
+      grid-column: 2;
+      margin-top: 0.5rem;
+    }
+    .migration {
+      padding: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .docs-home *,
+    .docs-home *::before,
+    .docs-home *::after {
+      transition: none !important;
+    }
+    .docs-home a:hover .arrow {
+      transform: none;
+    }
+  }
+</style>

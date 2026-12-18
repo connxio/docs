@@ -1,1 +1,0 @@
-{"parameters":[{"name":"groupId","in":"path","required":true,"schema":{"type":"string"}},{"name":"runId","in":"path","required":true,"schema":{"type":"string"}},{"name":"waitSeconds","in":"query","schema":{"maximum":60,"minimum":0,"type":"integer","format":"int32","default":60}},{"name":"includeStatusEvents","in":"query","schema":{"type":"boolean","default":false}}]}

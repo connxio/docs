@@ -1,0 +1,159 @@
+---
+title: "Script"
+action_group: "Transform"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import ThemedImage from "@components/ThemedImage.astro";
+
+The Script action transforms message content and metadata using JavaScript written directly in the Connxio portal. Use it for small transformations without building and uploading a code component.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Script: | # required JavaScript defining execute(event)
+  const execute = (event) => {
+    return event;
+  };
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Script
+properties:
+  script: | # required JavaScript defining execute(event)
+    const execute = (event) => {
+      return event;
+    };
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Script",
+  "properties": {
+    "script": "const execute = (event) => {\n  return event;\n};"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Script`
+
+JavaScript source code executed for each message. Define an `execute(event)` handler in the code editor (by modifying the supplied example or writing your own) and return the modified event. When the integration is saved, Connxio stores the script in blob storage and populates `properties.scriptBlobName` and `properties.scriptHash` automatically; omit those system-managed fields when creating or updating an integration configuration.
+
+- **Field:** `properties.script`
+- **Type:** `string` *(required)*
+- **Example:** `script: "const execute = (event) => { return event; };"`
+
+## Writing a script
+
+Define an `execute(event)` handler. The `event` object contains the message content and metadata. Return the modified event so the next action receives your changes.
+
+The JSDoc comment above the handler provides the type information that powers IntelliSense in the editor, including suggestions for the `event` object and its properties.
+
+This example parses JSON content, adds a field, and writes the updated JSON back to the event:
+
+```javascript
+/**
+ * @param {TransformationEvent} event - Message content and metadata.
+ * @returns {TransformationEvent} The modified event.
+ */
+const execute = (event) => {
+  const myObj = JSON.parse(event.content);
+  myObj.newField = "This is a new field added to the JSON object.";
+  event.content = JSON.stringify(myObj);
+  return event;
+};
+```
+
+:::note[Script environment]
+Scripts run in a sandbox with limited access to system resources. File I/O is not available. The `fetch` API is available for HTTP requests, but other network operations are restricted.
+:::
+
+## Testing a script
+
+Use **Test Script** in the editor to run your script with sample content and metadata before using it in a live integration. Review the generated output and any errors in the test results.
+
+<ThemedImage
+    alt="test script shape"
+    sources={{
+      light: '/img/docs/transformations/test-script-light.webp',
+      dark: '/img/docs/transformations/test-script-dark.webp#dark-only',
+    }}
+  />
+
+Use `console.log()` to write debug information to the **Logs** section of the test results. Entries appear in the order they were written. Console logs are ignored when the script runs in a live integration.
+
+## Dependencies
+
+You can import external JavaScript modules in your scripts using ESM (ECMAScript Modules) syntax. Modules are automatically resolved from [jsDelivr](https://www.jsdelivr.com/) or [esm.sh](https://esm.sh/), so you can import them by package name and version:
+
+```javascript
+import { cloneDeep } from "lodash-es@4.17.23";
+```
+
+:::note[Versioning]
+
+- Always specify a version when importing modules to ensure consistent behavior
+- If no version is specified, the latest version available will be used, which may lead to unexpected changes if the module is updated
+:::
+
+### Example: XML to JSON transformation
+
+```javascript
+import { XMLParser } from "fast-xml-parser@5.3.4";
+
+/**
+ * @param {TransformationEvent} event - Contains the file content and metadata about the file.
+ * @returns {TransformationEvent} Return the modified event.
+ */
+const execute = (event) => {
+  const xmlString = event.content;
+  // Create parser instance
+  const parser = new XMLParser();
+  // Parse XML
+  const result = parser.parse(xmlString);
+  const myObj = {
+    id: result.Root.TheProperty.TheId,
+  };
+  event.content = JSON.stringify(myObj);
+  return event;
+};
+```
+
+:::caution[Module compatibility]
+
+- Only modules with ESM builds are supported
+- Module compatibility varies depending on the module's dependencies and implementation. Modules without external dependencies have the highest likelihood of working correctly in the sandboxed environment
+- Adding a module import will increase the execution time of your script
+:::
+
+## Termination
+
+Throw an `Error` to stop processing a message. Prefix the error message with a code word followed by a pipe (`|`) to control how the termination is logged. The text after the pipe becomes the log description.
+
+```javascript
+throw new Error("Warning|Integration terminated with warning");
+```
+
+- **`Success`**: Logs the termination as a success with the minimum log level.
+- **`Warning`**: Logs the termination as a warning with the minimum log level.
+- **`Error`**: Logs the termination as an error with the none log level.
+- **`Loglevel:None`**: Logs the termination with the `Terminated` status and the none log level instead of the default minimum level.
+- **`Loglevel:Never`**: Stops processing without logging the termination.
+- **`PersistError`**: Append `|PersistError` to the end of the error message to persist the error to failures (for example, `throw new Error("Error|Processing failed|PersistError");`).
+- **Default behavior**: Errors without a recognized code word use normal error handling and the error log level. The integration is not considered terminated by the user.
+
+See [Logging](/integrations/logging/) for log levels and integration logging configuration.

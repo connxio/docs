@@ -1,0 +1,223 @@
+---
+title: "Batching"
+action_group: "Transform"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Batching action groups multiple messages into one output message. Messages wait in a bucket until the configured interval runs, then a batching code component or JavaScript written directly in the Connxio portal combines them for subsequent actions. To build a batching component, see the [Batch example](/integrations/code-components/#batch-component) in Code components.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format, and Batching configures a cron-based [trigger interval](/integrations/triggering-interval/) to schedule when queued messages are combined.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Batch interval: "*/5 * * * *" # required cron expression; default: "*/5 * * * *"
+Mode: Script # Script (default) or Code component
+Script: | # required when Mode is Script
+  const execute = (event) => {
+    const batchedContent = event.map((item) => JSON.parse(item.content));
+    return { content: JSON.stringify(batchedContent), metadata: event[0].metadata };
+  };
+# Code component mode:
+Code component: MyBatcher - 1.0.0 # required when Mode is Code component and Use external code component is false
+Show global: false # optional; include global Connxio components in picker
+Use external code component: false # default: false
+External component URI: https://example.com/MyCodeComponent.dll # required when Use external code component is true
+Use zip mapping: false # default: false
+DLL filename with extension: MyCodeComponent.dll # required when Use zip mapping is true
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Batching
+properties:
+  batchingIntervalExpression: "*/5 * * * *" # required cron schedule; default: "*/5 * * * *"
+  batchingTriggerInterval: null # deprecated legacy interval in minutes (>= 1)
+  useScript: true # true = Script, false = Code component
+  inlineScriptProperties: # required when useScript is true
+    script: |
+      const execute = (event) => {
+        const batchedContent = event.map((item) => JSON.parse(item.content));
+        return { content: JSON.stringify(batchedContent), metadata: event[0].metadata };
+      };
+  batchingComponentId: null # uploaded component ID (when useScript is false)
+  batchingComponentVersion: null # uploaded component version (when useScript is false)
+  inboundMessageBatchingSasUri: null # required when useScript is false: SAS URI or external HTTP GET URI
+  isGlobal: null # optional: true when using a global component
+  useZipMapping: false # default: false
+  dllFileNameWithExtension: null # required when useZipMapping is true
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Batching",
+  "properties": {
+    "batchingIntervalExpression": "*/5 * * * *",
+    "useScript": true,
+    "inlineScriptProperties": {
+      "script": "const execute = (event) => {\n  const batchedContent = event.map((item) => JSON.parse(item.content));\n  return { content: JSON.stringify(batchedContent), metadata: event[0].metadata };\n};"
+    },
+    "useZipMapping": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Batch interval
+
+### `Batch interval`
+
+Controls when Connxio runs the batching action using a cron expression. For example, `*/5 * * * *` runs every five minutes. Legacy configurations may also carry a minute-based interval in `properties.batchingTriggerInterval` (minimum `1`), which is deprecated in favor of `properties.batchingIntervalExpression`. See [Triggering interval](/integrations/triggering-interval/) for cron syntax and examples.
+
+- **Field:** `properties.batchingIntervalExpression` (legacy fallback: `properties.batchingTriggerInterval`)
+- **Type:** `string` *(cron expression, required)*
+- **Default:** `"*/5 * * * *"`
+- **Example:** `batchingIntervalExpression: "*/5 * * * *"`
+
+## Batching type
+
+You can select **[Code component](#code-component-settings)** to use an uploaded or externally hosted batching component, or **[Script](#script-settings)** to write JavaScript directly in the portal.
+
+### `Mode`
+
+Selects whether messages are combined by an inline JavaScript handler or a C# batching component.
+
+- **Field:** `properties.useScript`
+- **Type:** `boolean`
+- **Default:** `true` (`Script` for new actions in the portal; `false` when omitted on existing configurations)
+- **Example:** `useScript: true`
+
+Values:
+
+- `Script` (`true`): Combines messages using `properties.inlineScriptProperties.script`.
+- `Code component` (`false`): Combines messages using the configured batching component (`properties.inboundMessageBatchingSasUri`).
+
+## Code component settings
+
+The following settings apply when **Code component** (`useScript: false`) is selected.
+
+### `Code component`
+
+Required when `Use external code component` is disabled. Select the uploaded batching component and version to run, or use **+** to upload a new component. Toggle **Show global** in the portal to include shared global components (`properties.isGlobal: true`). See [Uploading your component](/integrations/code-components/#uploading-your-component) for details.
+
+- **Field:** `properties.batchingComponentId`, `properties.batchingComponentVersion`, `properties.inboundMessageBatchingSasUri`, `properties.isGlobal`
+- **Type:** `string` (`isGlobal`: `boolean`) *(required when `useScript` is `false` and `Use external code component` is disabled)*
+- **Example:** `batchingComponentId: "c1a2b3d4-e5f6-7890-abcd-ef1234567890"`, `batchingComponentVersion: "1.0.0"`
+
+### `Use external code component`
+
+Enable in the portal to load a component from an external URI instead of selecting an uploaded component. When enabled, `properties.batchingComponentId` and `properties.batchingComponentVersion` are omitted and `properties.inboundMessageBatchingSasUri` stores the external URI.
+
+- **Field:** `properties.inboundMessageBatchingSasUri` (without `properties.batchingComponentId`)
+- **Type:** `boolean` *(portal toggle)*
+- **Default:** `false`
+
+## External code components
+
+Enable **Use external code component** to provide an external URI. The DLL or ZIP must be available through an HTTP GET endpoint.
+
+### `External component URI`
+
+Required when `Use external code component` is enabled. The HTTP GET URI of the DLL or ZIP to load. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.inboundMessageBatchingSasUri`
+- **Type:** `string` *(required when `useScript` is `false`)*
+- **Example:** `inboundMessageBatchingSasUri: "https://example.com/MyCodeComponent.dll"`
+
+## ZIP components
+
+ZIP components can be selected from uploaded code components or loaded from an external URI. When the selected code component is a ZIP component, the **DLL filename with extension** field appears automatically.
+
+### `Use zip mapping`
+
+Use ZIP mapping for a component packaged with its dependencies in a ZIP, whether uploaded to Connxio or loaded from an external URI. See [Zipped Code Components](/integrations/code-components/#zipped-code-components) for packaging instructions.
+
+- **Field:** `properties.useZipMapping`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `useZipMapping: true`
+
+### `DLL filename with extension`
+
+Required for ZIP components. The main component DLL inside the ZIP, including the `.dll` extension. Appears automatically when you select an uploaded ZIP component, or when you enable `Use zip mapping` for an external component.
+
+- **Field:** `properties.dllFileNameWithExtension`
+- **Type:** `string` *(required when `useScript` is `false` and `useZipMapping` is `true`)*
+- **Example:** `dllFileNameWithExtension: "MyCodeComponent.dll"`
+
+## Script settings
+
+Select **Script** (`useScript: true`) to combine messages without building and uploading a code component.
+
+### `Script`
+
+Required when `Script` is selected. Define an `execute(event)` handler that receives an array of input events and returns one output event containing message content and metadata. Use **Expand script editor** to open the larger editor. When saved, Connxio manages `scriptBlobName` and `scriptHash` inside `inlineScriptProperties` automatically.
+
+- **Field:** `properties.inlineScriptProperties.script`
+- **Type:** `string` *(required when `useScript` is `true`)*
+- **Example:** `script: "const execute = (event) => { ... };"`
+
+### Example: combine JSON messages
+
+This example parses each input message's JSON content and combines the results into a JSON array. The output uses the first input message's metadata.
+
+```javascript
+/**
+ * @param {TransformationEvent[]} event - Messages to combine.
+ * @returns {TransformationEvent} The combined message.
+ */
+const execute = (event) => {
+  const batchedContent = [];
+  for (const item of event) {
+    batchedContent.push(JSON.parse(item.content));
+  }
+  return {
+    content: JSON.stringify(batchedContent),
+    metadata: event[0].metadata,
+  };
+};
+```
+
+For example, two input messages with contents `{"id":"item-1"}` and `{"id":"item-2"}` produce this output:
+
+```json
+[
+  { "id": "item-1" },
+  { "id": "item-2" }
+]
+```
+
+See the [Script action](/actions/script/) for details about the script environment, testing, and dependencies. Batching scripts receive an array of events; the Script action receives a single event.
+
+## Retry
+
+Retry behavior depends on where failure occurs:
+
+1. If a transient error happens before the batching code runs, messages are returned to the queue and retried after 60 seconds.
+2. If failure happens after batching code runs, Connxio retries send attempts with increasing delay, then schedules the message through the [disaster pipeline](/integrations/retry/).
+
+Retries can produce smaller output files than expected. Check your logging provider for warnings; if none appear, contact your representative.
+
+## Limitations
+
+Current limits:
+
+1. A single batch can include up to `1000` input messages
+2. Connxio supports messages below `100 MB`
+
+If more than 1000 messages are queued when the interval fires, Connxio splits them into multiple batches.
+
+Example:
+
+> If 2300 messages are in the bucket, Connxio creates three output files: 1000, 1000, and 300 messages.
+
+These limits prevent oversized files and protect both internal and external systems from resource spikes. For plans around files above 100 MB, contact your representative.

@@ -18,25 +18,29 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
     
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-            node-version: 18.x
-            cache: yarn
-            cache-dependency-path: ./yarn.lock
+          node-version: 22.x
 
-      - name: Install and Build
-        run: |
-          yarn install --frozen-lockfile
-          yarn build
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
 
       - name: Deploy preview
         uses: rossjrw/pr-preview-action@v1
         id: deployment
         with:
-          source-dir: ./build/
+          source-dir: ./dist/
           preview-branch: gh-pages
           umbrella-dir: pr-preview
           action: auto

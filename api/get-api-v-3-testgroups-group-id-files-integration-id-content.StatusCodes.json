@@ -1,1 +1,0 @@
-{"responses":{"200":{"description":"The file content, returned with the content type it was uploaded with.","content":{"application/octet-stream; x-api-version=3.0":{"schema":{"type":"string","format":"binary"}}}}}}

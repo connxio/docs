@@ -1,0 +1,66 @@
+---
+title: "Databricks"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store the endpoint and bearer token for a Databricks Delta Sharing connection.
+
+Create a security configuration with **Databricks** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Bearer token: "••••••••" # required long-lived bearer token from config.share
+Endpoint: "https://sharing.delta.io/delta-sharing/" # required endpoint from config.share
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 9 # Databricks
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  bearerToken:
+    decryptedValue: "<bearer-token>" # required long-lived bearer token from config.share
+  endpoint: "https://sharing.delta.io/delta-sharing/" # required endpoint from config.share
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 9,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "bearerToken": {
+      "decryptedValue": "<bearer-token>"
+    },
+    "endpoint": "https://sharing.delta.io/delta-sharing/"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Bearer token`
+
+The long-lived bearer token defined in the `config.share` file.
+
+- **Field:** `globalSecurityProperties.bearerToken`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required)*
+- **Example:** `bearerToken: { decryptedValue: "<bearer-token>" }`
+
+### `Endpoint`
+
+The endpoint defined in the `config.share` file.
+
+- **Field:** `globalSecurityProperties.endpoint`
+- **Type:** `string` *(required)*
+- **Example:** `endpoint: "https://sharing.delta.io/delta-sharing/"`

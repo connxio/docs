@@ -1,0 +1,213 @@
+---
+---
+
+<div class="cron-tester not-content">
+  <div>
+    <label class="cron-label" for="cron-expression-input">Cron expression</label>
+    <input
+      id="cron-expression-input"
+      class="cron-input"
+      value="0 */15 * * * *"
+      aria-describedby="cron-hint"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <p id="cron-hint" class="cron-hint">
+      Updates automatically as you type. Use five numeric fields starting with
+      minutes, or six starting with seconds. Omitted seconds default to zero. All
+      preview times are in UTC.
+    </p>
+  </div>
+  <div class="cron-live" aria-live="polite" aria-atomic="true">
+    <p id="cron-error" class="cron-error" hidden></p>
+    <div id="cron-results" class="cron-results" hidden>
+      <p id="cron-reference" class="cron-reference"></p>
+      <p id="cron-count-label" class="cron-label"></p>
+      <ol id="cron-dates" class="cron-dates"></ol>
+      <p id="cron-empty" hidden>
+        The expression is valid, but no matching dates exist in the next 400 years.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { CronInputError, nextOccurrences } from "./cron.mjs";
+
+  const formatUtc = (date: Date) =>
+    `${date.toISOString().slice(0, 19).replace("T", " ")} UTC`;
+
+  function initCronTesters() {
+    document.querySelectorAll<HTMLElement>(".cron-tester").forEach((root) => {
+      if (root.dataset.initialized === "true") return;
+      root.dataset.initialized = "true";
+
+      const input = root.querySelector<HTMLInputElement>(".cron-input")!;
+      const errorEl = root.querySelector<HTMLParagraphElement>("#cron-error")!;
+      const resultsEl = root.querySelector<HTMLDivElement>("#cron-results")!;
+      const refEl = root.querySelector<HTMLParagraphElement>("#cron-reference")!;
+      const countLabel = root.querySelector<HTMLParagraphElement>("#cron-count-label")!;
+      const datesList = root.querySelector<HTMLOListElement>("#cron-dates")!;
+      const emptyEl = root.querySelector<HTMLParagraphElement>("#cron-empty")!;
+
+      let timer: number | undefined;
+
+      const evaluate = () => {
+        const expr = input.value;
+        if (!expr.trim()) {
+          errorEl.hidden = true;
+          resultsEl.hidden = true;
+          input.removeAttribute("aria-invalid");
+          input.setAttribute("aria-describedby", "cron-hint");
+          return;
+        }
+        const reference = new Date();
+        try {
+          const dates = nextOccurrences(expr, reference);
+          errorEl.hidden = true;
+          input.removeAttribute("aria-invalid");
+          input.setAttribute("aria-describedby", "cron-hint");
+
+          refEl.textContent = "";
+          refEl.append("After ");
+          const refTime = document.createElement("time");
+          refTime.dateTime = reference.toISOString();
+          refTime.textContent = formatUtc(reference);
+          refEl.appendChild(refTime);
+
+          datesList.innerHTML = "";
+          if (dates.length > 0) {
+            countLabel.hidden = false;
+            datesList.hidden = false;
+            emptyEl.hidden = true;
+            countLabel.textContent = `Next ${dates.length} scheduled runs (UTC)`;
+            for (const date of dates) {
+              const li = document.createElement("li");
+              const t = document.createElement("time");
+              t.dateTime = date.toISOString();
+              t.textContent = formatUtc(date);
+              li.appendChild(t);
+              datesList.appendChild(li);
+            }
+          } else {
+            countLabel.hidden = true;
+            datesList.hidden = true;
+            emptyEl.hidden = false;
+          }
+          resultsEl.hidden = false;
+        } catch (caught) {
+          resultsEl.hidden = true;
+          const kind = caught instanceof CronInputError ? caught.kind : "unexpected";
+          const message =
+            caught instanceof CronInputError
+              ? caught.message
+              : "The preview could not be calculated. Please try again.";
+          const prefix =
+            kind === "unsupported"
+              ? "Unsupported syntax"
+              : kind === "invalid"
+                ? "Invalid expression"
+                : "Preview unavailable";
+          errorEl.innerHTML = "";
+          const strong = document.createElement("strong");
+          strong.textContent = `${prefix}: `;
+          errorEl.append(strong, message);
+          errorEl.hidden = false;
+          input.setAttribute("aria-invalid", "true");
+          input.setAttribute("aria-describedby", "cron-hint cron-error");
+        }
+      };
+
+      input.addEventListener("input", () => {
+        window.clearTimeout(timer);
+        resultsEl.hidden = true;
+        errorEl.hidden = true;
+        timer = window.setTimeout(evaluate, 250);
+      });
+
+      evaluate();
+    });
+  }
+
+  initCronTesters();
+  document.addEventListener("astro:page-load", initCronTesters);
+</script>
+
+<style>
+  .cron-tester {
+    margin: 1.25rem 0 2rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--ink-raised);
+  }
+
+  .cron-label {
+    display: block;
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .cron-input {
+    min-width: 0;
+    width: 100%;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--code);
+    color: var(--fg);
+    font-family: var(--sl-font-mono);
+    font-size: 0.9rem;
+  }
+
+  .cron-input:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  .cron-input[aria-invalid="true"] {
+    border-color: var(--magenta);
+  }
+
+  .cron-hint,
+  .cron-reference {
+    color: var(--sl-color-gray-2);
+    font-size: 0.85rem;
+  }
+
+  .cron-hint {
+    margin: 0.65rem 0 0;
+  }
+
+  .cron-error {
+    margin: 1rem 0 0;
+    padding-left: 0.75rem;
+    border-left: 2px solid #ef4444;
+    font-size: 0.875rem;
+    color: var(--sl-color-white);
+  }
+
+  .cron-results {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  .cron-reference {
+    margin: 0 0 0.75rem;
+  }
+
+  .cron-dates {
+    margin: 0;
+    padding-left: 1.5rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.85rem;
+    color: var(--sl-color-text);
+  }
+
+  .cron-dates :global(li) {
+    padding: 0.125rem 0;
+  }
+</style>

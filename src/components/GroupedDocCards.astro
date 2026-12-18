@@ -1,0 +1,175 @@
+---
+import { getCollection } from "astro:content";
+
+interface Props {
+  directory: "actions" | "triggers";
+  groupProperty: "action_group" | "trigger_group";
+  groupOrder: string[];
+  orderedSlugs: string[];
+  idPrefix: string;
+  ungroupedLabel: string;
+  ungroupedId: string;
+}
+
+const {
+  directory,
+  groupProperty,
+  groupOrder,
+  orderedSlugs,
+  idPrefix,
+  ungroupedLabel,
+  ungroupedId,
+} = Astro.props;
+
+function extractSummary(body = ""): string {
+  const withoutCode = body.replace(/^```[\s\S]*?^```/gm, "");
+  const lines = withoutCode
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("import ") && !l.startsWith("<") && !l.startsWith("#") && !l.startsWith(":::"));
+  const first = lines[0] ?? "";
+  return first
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_`]/g, "")
+    .trim();
+}
+
+const allDocs = await getCollection("docs");
+const entries = allDocs
+  .filter(
+    (entry) =>
+      entry.id.startsWith(`${directory}/`) &&
+      entry.id !== directory &&
+      entry.id !== `${directory}/general-settings` &&
+      !entry.id.startsWith("2.1.1/"),
+  )
+  .sort((a, b) => {
+    const ai = orderedSlugs.indexOf(a.id);
+    const bi = orderedSlugs.indexOf(b.id);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return a.id.localeCompare(b.id);
+  });
+
+type CardItem = {
+  href: string;
+  title: string;
+  description: string;
+};
+
+const groups = new Map<string, CardItem[]>();
+const ungrouped: CardItem[] = [];
+
+for (const entry of entries) {
+  const card: CardItem = {
+    href: `/${entry.id}/`,
+    title: entry.data.sidebar?.label || entry.data.title,
+    description: entry.data.description || extractSummary(entry.body),
+  };
+  const group = (entry.data[groupProperty] ?? "").trim();
+  if (!group) {
+    ungrouped.push(card);
+    continue;
+  }
+  if (!groups.has(group)) groups.set(group, []);
+  groups.get(group)!.push(card);
+}
+
+const orderedGroups = [...new Set([...groupOrder, ...groups.keys()])];
+---
+
+{orderedGroups.map((group) => {
+  const items = groups.get(group);
+  if (!items || items.length === 0) return null;
+  const anchor = encodeURIComponent(group.toLowerCase().replace(/\s+/g, "-"));
+  return (
+    <>
+      <h2 id={`${idPrefix}-${anchor}`}>{group}</h2>
+      <div class="doc-cards not-content">
+        {items.map((item) => (
+          <a class="doc-card" href={item.href}>
+            <h3>{item.title}</h3>
+            {item.description && <p>{item.description}</p>}
+          </a>
+        ))}
+      </div>
+    </>
+  );
+})}
+
+{ungrouped.length > 0 && (
+  <>
+    <h2 id={ungroupedId}>{ungroupedLabel}</h2>
+    <div class="doc-cards not-content">
+      {ungrouped.map((item) => (
+        <a class="doc-card" href={item.href}>
+          <h3>{item.title}</h3>
+          {item.description && <p>{item.description}</p>}
+        </a>
+      ))}
+    </div>
+  </>
+)}
+
+<style>
+  .doc-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 1rem 0 2rem;
+  }
+
+  .doc-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 1.15rem;
+    background: var(--ink-raised);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .doc-card:hover {
+    border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+    background: var(--raised);
+  }
+
+  .doc-card:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  .doc-card h3 {
+    margin: 0;
+    color: var(--fg);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .doc-card p {
+    margin: 0;
+    color: var(--sl-color-gray-2);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  @media (max-width: 700px) {
+    .doc-cards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .doc-card {
+      transition: none;
+    }
+  }
+</style>

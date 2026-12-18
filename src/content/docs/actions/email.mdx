@@ -1,0 +1,129 @@
+---
+title: "Email"
+action_group: "Email"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Email action sends message content to one or more recipients using SMTP. Send the content as the email body, as an attachment, or both.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-smtp-account # required Email security configuration
+
+# Email settings
+Receivers (comma separated): orders@example.com,archive@example.com # required
+Subject: Order confirmation # optional
+Send file as message body: false # default: false
+Send file as attachment: true # default: true
+File name: "{filename}" # optional attachment file name
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Email
+properties:
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration id
+  receiverAddresses: "orders@example.com,archive@example.com" # required comma-separated emails
+  subject: "Order confirmation" # optional email subject
+  sendMessageBody: false # default: false
+  sendAttachments: true # default: true
+  outboundFilenamePattern: "{filename}" # optional attachment file name (when sendAttachments is true)
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Email",
+  "properties": {
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "receiverAddresses": "orders@example.com,archive@example.com",
+    "subject": "Order confirmation",
+    "sendMessageBody": false,
+    "sendAttachments": true,
+    "outboundFilenamePattern": "{filename}"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) containing the SMTP connection properties for your email account. Use **+** in the portal to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+## Email settings
+
+### `Receivers (comma separated)`
+
+The email addresses to send the message to. Provide at least one address and separate multiple addresses with commas. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.receiverAddresses`
+- **Type:** `string` *(required)*
+- **Example:** `receiverAddresses: "orders@example.com,archive@example.com"`
+
+### `Subject`
+
+The subject line of the email. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.subject`
+- **Type:** `string` *(optional)*
+- **Example:** `subject: "Order confirmation"`
+
+### `Send file as message body`
+
+Enable to use the Connxio message content as the email body. Can be enabled together with `Send file as attachment`.
+
+- **Field:** `properties.sendMessageBody`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `sendMessageBody: false`
+
+### `Send file as attachment`
+
+Enable to send the Connxio message content as an attachment. Can be enabled together with `Send file as message body`.
+
+- **Field:** `properties.sendAttachments`
+- **Type:** `boolean`
+- **Default:** `true`
+- **Example:** `sendAttachments: true`
+
+### `File name`
+
+The name of the attachment when `Send file as attachment` is enabled. Use [CxMaL](/cxmal/connxio-macro-language/) macros to build a dynamic file name.
+
+- **Field:** `properties.outboundFilenamePattern`
+- **Type:** `string` *(optional)*
+- **Example:** `outboundFilenamePattern: "{filename}"`
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Limitations
+
+The Email action supports SMTP. Use TLS for a secure connection to the email server.
+
+You can send email to a maximum of 500 recipients within 24 hours and 2,500 recipients within 30 days. These limits also apply when sending the same or similar content.
+
+## Retry
+
+See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.

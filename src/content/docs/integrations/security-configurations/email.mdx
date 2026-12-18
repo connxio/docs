@@ -1,0 +1,188 @@
+---
+title: "Email"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store the server settings and credentials for an email connection.
+
+Create a security configuration with **Email** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Email Address: integrations@example.com # required
+Host: imap.example.com # required
+Port: 993 # required (e.g., 993 for IMAP over SSL, 587/465 for SMTP)
+Username: integrations@example.com # required
+Host Type: IMAP # IMAP or POP3 (default: IMAP)
+Use SSL: true # default: true
+
+# Authentication
+Authorization type: Password # Password or Modern Auth
+Password: "••••••••" # required when Authorization type is Password
+
+# Modern Auth (when Authorization type is Modern Auth)
+# Client ID: 00000000-0000-0000-0000-000000000000 # required for Modern Auth
+# Client secret: "••••••••" # required for Modern Auth
+# Tenant ID: 11111111-1111-1111-1111-111111111111 # required for Modern Auth
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 4 # Email
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  emailFromAddress: "integrations@example.com" # required
+  emailUserName: "integrations@example.com" # required
+  emailHost: "imap.example.com" # required
+  emailHostType: "IMAP" # "IMAP" or "POP3" for inbound triggers (model default: "smtp")
+  emailPort: "993" # required
+  emailUseSsl: true # default: true in Portal
+  authorizationType: 0 # 0 = Password, 1 = Oauth (Modern Auth)
+  emailPassword:
+    decryptedValue: "<password>" # required when authorizationType is 0
+  # Modern Auth settings (when authorizationType is 1)
+  # oAuthClientId: "00000000-0000-0000-0000-000000000000"
+  # oAuthClientSecret:
+  #   decryptedValue: "<client-secret>"
+  # oAuthTenantId: "11111111-1111-1111-1111-111111111111"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 4,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "emailFromAddress": "integrations@example.com",
+    "emailUserName": "integrations@example.com",
+    "emailHost": "imap.example.com",
+    "emailHostType": "IMAP",
+    "emailPort": "993",
+    "emailUseSsl": true,
+    "authorizationType": 0,
+    "emailPassword": {
+      "decryptedValue": "<password>"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Email Address`
+
+The email address associated with the account (used as the sender address when sending email).
+
+- **Field:** `globalSecurityProperties.emailFromAddress`
+- **Type:** `string` *(required)*
+- **Example:** `emailFromAddress: "integrations@example.com"`
+
+### `Username`
+
+The username for the email account.
+
+- **Field:** `globalSecurityProperties.emailUserName`
+- **Type:** `string` *(required)*
+- **Example:** `emailUserName: "integrations@example.com"`
+
+### `Host`
+
+The server hosting the email account.
+
+- **Field:** `globalSecurityProperties.emailHost`
+- **Type:** `string` *(required)*
+- **Example:** `emailHost: "imap.example.com"`
+
+### `Host Type`
+
+The protocol used for incoming [Email trigger](/triggers/email/) connections. Outbound [Email actions](/actions/email/) always send over SMTP.
+
+- **Field:** `globalSecurityProperties.emailHostType`
+- **Type:** `string` *(required)*
+- **Default:** `"IMAP"` *(in Portal; C# model default is `"smtp"`)*
+- **Example:** `emailHostType: "IMAP"`
+
+Values:
+
+- `IMAP` (`"IMAP"`): Retrieves messages over IMAP.
+- `POP3` (`"POP3"`): Retrieves messages over POP3.
+
+### `Port`
+
+The port used to connect to the server. IMAP typically uses port `993` over SSL; SMTP typically uses `587` or `465`.
+
+- **Field:** `globalSecurityProperties.emailPort`
+- **Type:** `string` *(required)*
+- **Example:** `emailPort: "993"`
+
+### `Use SSL`
+
+Enable to connect to the host using SSL/TLS. Most hosts require SSL.
+
+- **Field:** `globalSecurityProperties.emailUseSsl`
+- **Type:** `boolean`
+- **Default:** `true` *(in Portal)*
+- **Example:** `emailUseSsl: true`
+
+## Authentication
+
+### `Authorization type`
+
+Choose **Password** to authenticate with the email account password, or **Modern Auth** to authenticate with OAuth application credentials.
+
+- **Field:** `globalSecurityProperties.authorizationType`
+- **Type:** `EmailAuthorizationType` (`0` = `Password`, `1` = `Oauth`) *(required)*
+- **Default:** `0` (`Password`)
+- **Example:** `authorizationType: 0`
+
+Values:
+
+- `Password` (`0` / `"Password"`): Authenticates using `Username` and `Password`.
+- `Modern Auth` (`1` / `"Oauth"`): Authenticates using OAuth `Client ID`, `Client secret`, and `Tenant ID`.
+
+### `Password`
+
+The password for the email account. Used when `Authorization type` is `Password`.
+
+- **Field:** `globalSecurityProperties.emailPassword`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required when `authorizationType` is `0`)*
+- **Example:** `emailPassword: { decryptedValue: "<password>" }`
+
+## Modern Auth
+
+Select **Modern Auth** (`authorizationType: 1`) as the authorization type to configure the following fields.
+
+### `Client ID`
+
+The client ID of the application used to authenticate the email connection.
+
+- **Field:** `globalSecurityProperties.oAuthClientId`
+- **Type:** `string` *(required when `authorizationType` is `1`)*
+- **Example:** `oAuthClientId: "00000000-0000-0000-0000-000000000000"`
+
+### `Client secret`
+
+The client secret of the application used to authenticate the email connection.
+
+- **Field:** `globalSecurityProperties.oAuthClientSecret`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required when `authorizationType` is `1`)*
+- **Example:** `oAuthClientSecret: { decryptedValue: "<client-secret>" }`
+
+### `Tenant ID`
+
+The ID of the tenant containing the application.
+
+- **Field:** `globalSecurityProperties.oAuthTenantId`
+- **Type:** `string` *(required when `authorizationType` is `1`)*
+- **Example:** `oAuthTenantId: "11111111-1111-1111-1111-111111111111"`

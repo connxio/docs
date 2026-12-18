@@ -1,0 +1,97 @@
+---
+title: "Azure Event Hub"
+trigger_group: "Event"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Event Hub trigger receives messages from an Azure Event Hub consumer group for subsequent actions. It processes messages continuously and does not use a trigger interval.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, and BOM removal.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Security configuration: Orders Event Hub # required Event Hub security configuration
+System property filters: # optional EventData.Properties key/value filters (any match)
+  eventType: OrderCreated
+  tenantId: "" # blank value checks only that the key exists
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: EventHub
+properties:
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required Event Hub security configuration ID
+  systemPropertyFilters: # optional EventData.Properties filters
+    eventType: "OrderCreated"
+    tenantId: ""
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "EventHub",
+  "properties": {
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "systemPropertyFilters": {
+      "eventType": "OrderCreated",
+      "tenantId": ""
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Security configuration`
+
+Select the [Event Hub security configuration](/integrations/security-configurations/event-hub/) containing the Event Hub name, connection string, consumer group, and checkpoint storage settings. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(UUID, required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `System property filters`
+
+Filters incoming messages by entries in `EventData.Properties`. Add a key and value to match, or leave the value blank (`""`) to check only that the key exists. If multiple filters are configured, a message is processed when it matches any one of them.
+
+- **Field:** `properties.systemPropertyFilters`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  systemPropertyFilters:
+    eventType: "OrderCreated"
+    tenantId: ""
+  ```
+
+## InterchangeId
+
+To supply your own ID for transactional logging, add an `interchangeId` property to the message. The key starts with a lowercase `i`, and the value must be a string.
+
+```csharp
+EventData eventData = new EventData(Encoding.UTF8.GetBytes(message));
+eventData.Properties.Add("interchangeId", "3c8701dc-858b-4f98-915a-5b3432eb37ec");
+```
+
+## Retry
+
+Connxio updates the Event Hub checkpoint after successfully passing a message to the main engine. If processing fails before that checkpoint is saved, the processor restarts and retrieves the message again.
+
+When enough message information is available, failures use Connxio's [retry handling](/integrations/retry/). Otherwise, the processor retries retrieval every minute. A persistent failure can block processing of the affected message. Repeated failures appear on the integration's **Performance** page.
+
+Monitor your consumer groups to detect stalled processing.
+
+## Performance
+
+Throughput depends on the Event Hub resource and its partition count. Connxio scales processing across partitions, so configure enough partitions for the expected traffic, especially for high-volume integrations.
+
+See Microsoft's [Event Hubs scalability guide](https://learn.microsoft.com/en-us/azure/event-hubs/event-hubs-scalability) for resource and partition planning.

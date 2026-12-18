@@ -1,0 +1,102 @@
+---
+title: "Event Hub"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store the Event Hub connection and checkpoint storage settings used by an [Event Hub trigger](/triggers/event-hub/).
+
+Create a security configuration with **Event Hub** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Event hub name: orders-events # required
+Event hub connection string: "••••••••" # required
+Consumer group: $Default # required
+Checkpoint storage connection string: "••••••••" # required
+Checkpoint storage container: eventhub-checkpoints # required
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 7 # EventHub
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  eventHubName: "orders-events" # required
+  connectionString:
+    decryptedValue: "<event-hub-connection-string>" # required
+  consumerGroup: "$Default" # required
+  checkpointStoreConnectionString:
+    decryptedValue: "<storage-connection-string>" # required
+  checkpointStoreContainer: "eventhub-checkpoints" # required
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 7,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "eventHubName": "orders-events",
+    "connectionString": {
+      "decryptedValue": "<event-hub-connection-string>"
+    },
+    "consumerGroup": "$Default",
+    "checkpointStoreConnectionString": {
+      "decryptedValue": "<storage-connection-string>"
+    },
+    "checkpointStoreContainer": "eventhub-checkpoints"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Event hub name`
+
+The name of the Event Hub.
+
+- **Field:** `globalSecurityProperties.eventHubName`
+- **Type:** `string` *(required)*
+- **Example:** `eventHubName: "orders-events"`
+
+### `Event hub connection string`
+
+The connection string for the Event Hub.
+
+- **Field:** `globalSecurityProperties.connectionString`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required)*
+- **Example:** `connectionString: { decryptedValue: "<event-hub-connection-string>" }`
+
+### `Consumer group`
+
+The consumer group to listen to.
+
+- **Field:** `globalSecurityProperties.consumerGroup`
+- **Type:** `string` *(required)*
+- **Example:** `consumerGroup: "$Default"`
+
+### `Checkpoint storage connection string`
+
+The connection string for the storage account that maintains Event Hub checkpoints. Checkpoint storage is required for stable transfer.
+
+- **Field:** `globalSecurityProperties.checkpointStoreConnectionString`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required)*
+- **Example:** `checkpointStoreConnectionString: { decryptedValue: "<storage-connection-string>" }`
+
+### `Checkpoint storage container`
+
+The container used to store Event Hub checkpoints.
+
+- **Field:** `globalSecurityProperties.checkpointStoreContainer`
+- **Type:** `string` *(required)*
+- **Example:** `checkpointStoreContainer: "eventhub-checkpoints"`

@@ -1,8 +1,8 @@
 ---
-import { withBase } from "../../lib/withBase";
 import { ScalarComponent } from "@scalar/astro";
 import ThemeSwitch from "../../components/ThemeSwitch.astro";
 import "../../custom.css";
+import { withBase } from "../../lib/withBase";
 ---
 
 <!doctype html>
@@ -96,8 +96,14 @@ import "../../custom.css";
           showDeveloperTools: "never",
           telemetry: false,
           persistAuth: true,
+          featuredClients: [
+            "shell/curl",
+            "csharp/httpclient",
+            "js/fetch",
+            "python/requests",
+          ],
           authentication: {
-            preferredSecurityScheme: "Connxio-Api-Key",
+            preferredSecurityScheme: [["Connxio-Api-Key", "Bearer"]],
           },
           defaultHttpClient: {
             targetKey: "shell",

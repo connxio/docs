@@ -1,9 +1,11 @@
 // @ts-check
 import { copyFile } from "node:fs/promises";
 import { defineConfig } from "astro/config";
+import { unified } from "@astrojs/markdown-remark";
 import starlight from "@astrojs/starlight";
 import starlightVersions from "starlight-versions";
 import starlightLlmsTxt from "starlight-llms-txt";
+import starlightImageZoom from "starlight-image-zoom";
 
 /**
  * Parses trailing `{#custom-id}` syntax in Markdown headings so Docusaurus
@@ -111,11 +113,11 @@ export default defineConfig({
   site: "https://docs.connxio.com",
   base,
   trailingSlash: "always",
-  // MDX in Astro 6 needs explicit gfm: true for GFM tables.
   markdown: {
-    gfm: true,
-    remarkPlugins: [remarkCustomHeadingIds],
-    rehypePlugins: [[rehypeBaseUrl, base]],
+    processor: unified({
+      remarkPlugins: [remarkCustomHeadingIds],
+      rehypePlugins: [[rehypeBaseUrl, base]],
+    }),
   },
   integrations: [
     starlight({
@@ -135,6 +137,19 @@ export default defineConfig({
           ],
         }),
         starlightLlmsTxt(),
+        starlightImageZoom(),
+        // Registered after starlight-versions so it doesn't warn about an existing
+        // override; our PageTitle renders its VersionNotice itself.
+        {
+          name: "connxio-page-title",
+          hooks: {
+            "config:setup"({ updateConfig, config }) {
+              updateConfig({
+                components: { ...config.components, PageTitle: "./src/components/PageTitle.astro" },
+              });
+            },
+          },
+        },
       ],
       logo: {
         dark: "./src/assets/connxio-logo-dark.svg",
@@ -147,7 +162,6 @@ export default defineConfig({
       components: {
         Header: "./src/components/Header.astro",
         Footer: "./src/components/Footer.astro",
-        PageTitle: "./src/components/PageTitle.astro",
         Sidebar: "./src/components/Sidebar.astro",
       },
       sidebar: [

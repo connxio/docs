@@ -1,4 +1,5 @@
 ---
+import { Zoom } from "starlight-image-zoom/components";
 import { withBase } from "../lib/withBase";
 interface Props {
   alt: string;
@@ -14,8 +15,12 @@ const darkSrc = withBase(sources.dark.replace(/#.*$/, ""));
 ---
 
 <div class="themed-image">
-  <img class="light-img" src={lightSrc} alt={alt} loading="lazy" />
-  <img class="dark-img" src={darkSrc} alt={alt} loading="lazy" />
+  <div class="light-img">
+    <Zoom label={alt}><img src={lightSrc} alt={alt} loading="lazy" /></Zoom>
+  </div>
+  <div class="dark-img">
+    <Zoom label={alt}><img src={darkSrc} alt={alt} loading="lazy" /></Zoom>
+  </div>
 </div>
 
 <style>

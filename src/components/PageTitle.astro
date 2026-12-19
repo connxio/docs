@@ -2,6 +2,7 @@
 import Default from "@astrojs/starlight/components/PageTitle.astro";
 import type { StarlightRouteData } from "@astrojs/starlight/route-data";
 import VersionNotice from "starlight-versions/components/VersionNotice.astro";
+import OpenWithAi from "./OpenWithAi.astro";
 
 type SidebarEntry = StarlightRouteData["sidebar"][number];
 
@@ -38,7 +39,10 @@ const sectionLabel = hideTitle ? undefined : findParentGroupLabel(sidebar);
     <span id="_top" class="sl-hidden-page-title" aria-hidden="true" />
   ) : (
     <div class="ondocs-page-header">
-      {sectionLabel && <p class="ondocs-section-kicker">{sectionLabel}</p>}
+      <div class="ondocs-page-header-top">
+        {sectionLabel && <p class="ondocs-section-kicker">{sectionLabel}</p>}
+        <OpenWithAi />
+      </div>
       <Default />
     </div>
   )
@@ -46,6 +50,18 @@ const sectionLabel = hideTitle ? undefined : findParentGroupLabel(sidebar);
 <VersionNotice />
 
 <style>
+  .ondocs-page-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 8px;
+  }
+
+  .ondocs-page-header-top :global(.open-with-ai) {
+    margin-inline-start: auto;
+  }
+
   .ondocs-section-kicker {
     font-family: var(--sl-font-mono);
     color: var(--cyan);
@@ -53,6 +69,6 @@ const sectionLabel = hideTitle ? undefined : findParentGroupLabel(sidebar);
     letter-spacing: 0.08em;
     font-size: 12px;
     font-weight: 500;
-    margin: 0 0 8px;
+    margin: 0;
   }
 </style>

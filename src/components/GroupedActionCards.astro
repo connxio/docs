@@ -1,0 +1,48 @@
+---
+import GroupedDocCards from "./GroupedDocCards.astro";
+
+const groupOrder = [
+  "Transform",
+  "HTTP",
+  "Azure Storage",
+  "Event",
+  "Control",
+  "FTP",
+  "Email",
+];
+
+const orderedSlugs = [
+  "actions/script",
+  "actions/code-transformation",
+  "actions/batching",
+  "actions/splitting",
+  "actions/scope",
+  "actions/format-conversion",
+  "actions/prettify",
+  "actions/delay",
+  "actions/terminate",
+  "actions/log",
+  "actions/discard",
+  "actions/redirect",
+  "actions/azure-storage/azure-blob",
+  "actions/azure-storage/azure-file-share",
+  "actions/azure-storage/azure-queue",
+  "actions/azure-storage/azure-table",
+  "actions/dataverse",
+  "actions/email",
+  "actions/graphql",
+  "actions/http",
+  "actions/service-bus",
+  "actions/sftp",
+];
+---
+
+<GroupedDocCards
+  directory="actions"
+  groupProperty="action_group"
+  groupOrder={groupOrder}
+  orderedSlugs={orderedSlugs}
+  idPrefix="action-group"
+  ungroupedLabel="Other actions"
+  ungroupedId="ungrouped-actions"
+/>

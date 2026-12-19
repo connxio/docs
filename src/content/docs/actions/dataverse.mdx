@@ -1,0 +1,213 @@
+---
+title: "Dataverse"
+action_group: "HTTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Dataverse action retrieves or writes data in a Dataverse environment. Choose **Get** to retrieve records, or **Upsert** to create or update records using a schema that maps message fields to Dataverse attributes. For Upsert, upload a JSON schema through the portal's **Schemas** page or use **+** beside the schema selector.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Variable name: DataverseResult # required
+Security configuration: my-dataverse-env # required Dataverse security configuration
+Operation: Get # required: Get or Upsert
+
+# Get settings (when Operation is Get)
+Entity name: account # required for Get
+Filter: "accountnumber eq '{file:accountNumber}'" # optional OData filter
+Selected fields: # optional; leave empty for all columns
+  - accountid
+  - name
+
+# Upsert settings (when Operation is Upsert)
+# Schema: my-account-schema # required for Upsert
+# Batch messages: false # default: false
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Dataverse
+properties:
+  variableName: "DataverseResult" # required data collection key
+  securityConfigId: "00000000-0000-0000-0000-000000000000" # required Dataverse security configuration id
+  operation: Get # required: Get or Upsert
+  # Get settings (when operation is Get)
+  entityName: "account" # required for Get
+  filter: "accountnumber eq '{file:accountNumber}'" # optional OData filter
+  selectedFields: # optional; omit or [] to retrieve all columns
+    - "accountid"
+    - "name"
+  # Upsert settings (when operation is Upsert)
+  # schemaId: "00000000-0000-0000-0000-000000000000_1" # required for Upsert
+continuousBatchOptions: # used with Upsert
+  useContinuousBatch: false # default: false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Dataverse",
+  "properties": {
+    "variableName": "DataverseResult",
+    "securityConfigId": "00000000-0000-0000-0000-000000000000",
+    "operation": "Get",
+    "entityName": "account",
+    "filter": "accountnumber eq '{file:accountNumber}'",
+    "selectedFields": ["accountid", "name"]
+  },
+  "continuousBatchOptions": {
+    "useContinuousBatch": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Variable name`
+
+The key used to store retrieved records or the Upsert response in metadata data collection. Access it in later steps using the [data collection macro](/cxmal/macros/datacollection/).
+
+- **Field:** `properties.variableName`
+- **Type:** `string` *(required)*
+- **Example:** `variableName: "DataverseResult"`
+
+### `Security configuration`
+
+Select a [Dataverse security configuration](/integrations/security-configurations/dataverse/) containing the connection properties for your environment. Use **+** in the portal to create a configuration.
+
+- **Field:** `properties.securityConfigId`
+- **Type:** `string` *(required)*
+- **Example:** `securityConfigId: "00000000-0000-0000-0000-000000000000"`
+
+### `Operation`
+
+Choose whether the action retrieves records or creates/updates records in Dataverse.
+
+- **Field:** `properties.operation`
+- **Type:** `"Get"` | `"Upsert"` *(required)*
+- **Default:** `"Get"`
+- **Example:** `operation: "Get"`
+
+Values:
+
+- `Get` (`"Get"`): Retrieves records matching the configured entity, filter, and selected fields.
+- `Upsert` (`"Upsert"`): Creates or updates records from JSON message content using a mapping schema.
+
+## Get settings
+
+Select **Get** to configure the records and fields to retrieve.
+
+### `Entity name`
+
+The logical name of the Dataverse entity to retrieve records from. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.entityName`
+- **Type:** `string` *(required when `operation` is `"Get"`)*
+- **Example:** `entityName: "account"`
+
+### `Filter`
+
+Conditions used to narrow down the records returned from Dataverse. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.filter`
+- **Type:** `string` *(optional)*
+- **Example:** `filter: "accountnumber eq '{file:accountNumber}'"`
+
+### `Selected fields`
+
+The columns to retrieve. In the portal, enter a field name and press **Enter** to add it. Leave empty to retrieve all columns.
+
+- **Field:** `properties.selectedFields`
+- **Type:** `string[]` *(optional)*
+- **Example:** `selectedFields: ["accountid", "name"]`
+
+## Upsert settings
+
+Select **Upsert** to create or update records from JSON message content.
+
+### `Schema`
+
+Select the schema defining how JSON message fields map to Dataverse attributes and which fields to return. Use **+** in the portal to create a schema.
+
+- **Field:** `properties.schemaId`
+- **Type:** `string` *(required when `operation` is `"Upsert"`)*
+- **Example:** `schemaId: "00000000-0000-0000-0000-000000000000_1"`
+
+### `Batch messages`
+
+Enable to queue messages and send them to Dataverse in batches. Batch limits and scheduling are configured in the [Dataverse security configuration](/integrations/security-configurations/dataverse/#dataverse-batch-limits) and shared across integrations using that configuration.
+
+- **Field:** `continuousBatchOptions.useContinuousBatch`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useContinuousBatch: true`
+
+### Batching
+
+Batch messages to control the rate of delivery to Dataverse. A lower maximum batch size reduces the number of messages sent at once and the load on the receiving environment.
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Schema mapping
+
+The Upsert operation expects JSON message content. The schema defines how fields in the JSON correspond to Dataverse attributes. For example, the following fragment maps `myKey` to the string attribute `my_attribute`:
+
+```json
+{
+  "attributeName": "my_attribute",
+  "attributeDataType": "String",
+  "dataFieldName": "myKey"
+}
+```
+
+With this mapping, the following message upserts a record with `foo` as the value of `my_attribute`:
+
+```json
+{
+  "myKey": "foo"
+}
+```
+
+Use an array to upsert multiple records in a single request:
+
+```json
+[
+  {
+    "myKey": "foo"
+  },
+  {
+    "myKey": "bar"
+  }
+]
+```
+
+### Responses
+
+Define `returnFields` in the schema to select the values returned for each upserted record. For example, include this property in the schema:
+
+```json
+{
+  "returnFields": [
+    "my_attribute"
+  ]
+}
+```
+
+The response is stored in metadata data collection under the configured **Variable name**. Use the [data collection macro](/cxmal/macros/datacollection/) to access it in later actions.

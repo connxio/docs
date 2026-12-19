@@ -1,0 +1,59 @@
+---
+title: "Connection string"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store a connection string for an Azure Storage, Service Bus, or Event Grid adapter.
+
+Create a security configuration with **Connection String** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Connection String: "Endpoint=sb://example.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<key>" # required
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 3 # ConnectionString
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  connectionString:
+    decryptedValue: "Endpoint=sb://example.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<key>" # required
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 3,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "connectionString": {
+      "decryptedValue": "Endpoint=sb://example.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<key>"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Connection String`
+
+The connection string for the resource. For Service Bus, omit `EntityPath` and set the queue or topic name on the trigger or action.
+
+- **Field:** `globalSecurityProperties.connectionString`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required)*
+- **Example:**
+  ```yaml
+  connectionString:
+    decryptedValue: "Endpoint=sb://example.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=<key>"
+  ```

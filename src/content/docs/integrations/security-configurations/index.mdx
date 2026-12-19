@@ -1,0 +1,148 @@
+---
+title: "Security configurations"
+---
+
+import { Tabs, TabItem, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+Security configurations store the credentials and connection details used by Connxio to connect to external systems. Reuse a configuration across integrations to manage connection details in one place. Connxio stores sensitive `Secret` values in Azure Key Vault, separate from the integration configuration.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Name: Order API credentials # required
+Security Type: HTTP # Sftp, Ftp, Http, ConnectionString, Email, Archeo, Dataverse, EventHub, AzureCredential, Databricks
+Subscription-specific configuration: false # false = global, true = per-subscription
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+id: order-api-credentials
+name: Order API credentials
+securityType: 2 # Http (0=Sftp, 1=Ftp, 2=Http, 3=ConnectionString, 4=Email, 5=Archeo, 6=Dataverse, 7=EventHub, 8=AzureCredential, 9=Databricks)
+isGlobal: true # true uses globalSecurityProperties; false uses securityProperties[subscriptionId]
+globalSecurityProperties: {} # type-specific properties when isGlobal is true
+securityProperties: null # map of subscriptionId -> properties when isGlobal is false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "id": "order-api-credentials",
+  "name": "Order API credentials",
+  "securityType": 2,
+  "isGlobal": true,
+  "globalSecurityProperties": {},
+  "securityProperties": null
+}
+```
+
+</TabItem>
+</Tabs>
+
+## General settings
+
+### `Name`
+
+The display name shown when selecting the security configuration on a trigger, action, or logging webhook.
+
+- **Field:** `name`
+- **Type:** `string` *(required)*
+- **Example:** `name: "Order API credentials"`
+
+### `Security Type`
+
+The type of connection to configure. Selecting a type determines the shape of `globalSecurityProperties` / `securityProperties`.
+
+- **Field:** `securityType`
+- **Type:** `SecurityType` (`0` = `Sftp`, `1` = `Ftp`, `2` = `Http`, `3` = `ConnectionString`, `4` = `Email`, `5` = `Archeo`, `6` = `Dataverse`, `7` = `EventHub`, `8` = `AzureCredential`, `9` = `Databricks`) *(required)*
+- **Example:** `securityType: 2`
+
+### `Subscription-specific configuration`
+
+Enable to configure different connection values per subscription (`isGlobal: false`, stored in `securityProperties["<subscriptionId>"]`). Disable to share one configuration across all subscriptions under the company (`isGlobal: true`, stored in `globalSecurityProperties`).
+
+- **Field:** `isGlobal` *(inverted: `false` when subscription-specific is enabled, `true` when shared globally)*
+- **Type:** `boolean`
+- **Default:** `true` (`Subscription-specific configuration` disabled)
+
+:::note[Secret fields]
+Sensitive properties (such as passwords, client secrets, API keys, and connection strings) use the `Secret` object in the data model. Supply `decryptedValue` when creating or updating a secret; persisted records store the Key Vault `name` and `version`:
+
+```json
+{
+  "decryptedValue": "<secret-value>"
+}
+```
+:::
+
+## Security configuration types
+
+<span id="http" />
+<span id="archeo" />
+<span id="sftp" />
+<span id="ftp" />
+<span id="connection-string" />
+<span id="Databricks" />
+<span id="azure-credential" />
+<span id="Event-Hub" />
+<span id="email" />
+<span id="dataverse" />
+<span id="dataverse-batch-limits" />
+
+<CardGrid>
+  <LinkCard
+    title="HTTP"
+    href="/integrations/security-configurations/http/"
+    description="Authenticate HTTP/REST requests, data collection, and webhook logging."
+  />
+  <LinkCard
+    title="Archeo"
+    href="/integrations/security-configurations/archeo/"
+    description="Store the API key used for Archeo logging."
+  />
+  <LinkCard
+    title="SFTP"
+    href="/integrations/security-configurations/sftp/"
+    description="Store the connection details and credentials for an SFTP server."
+  />
+  <LinkCard
+    title="FTP"
+    href="/integrations/security-configurations/ftp/"
+    description="Store the connection details and credentials for an FTP server."
+  />
+  <LinkCard
+    title="Connection string"
+    href="/integrations/security-configurations/connection-string/"
+    description="Store a connection string for Azure Storage, Service Bus, or Event Grid."
+  />
+  <LinkCard
+    title="Databricks"
+    href="/integrations/security-configurations/databricks/"
+    description="Store the endpoint and bearer token for Databricks Delta Sharing."
+  />
+  <LinkCard
+    title="Azure Credential"
+    href="/integrations/security-configurations/azure-credential/"
+    description="Store Entra ID application credentials used to access Azure resources."
+  />
+  <LinkCard
+    title="Event Hub"
+    href="/integrations/security-configurations/event-hub/"
+    description="Store Event Hub connection and checkpoint storage settings."
+  />
+  <LinkCard
+    title="Email"
+    href="/integrations/security-configurations/email/"
+    description="Store server settings and credentials for an email connection."
+  />
+  <LinkCard
+    title="Dataverse"
+    href="/integrations/security-configurations/dataverse/"
+    description="Store the URL, application credentials, and batch limits for a Dataverse environment."
+  />
+</CardGrid>

@@ -1,0 +1,288 @@
+---
+import { ScalarComponent } from "@scalar/astro";
+import ThemeSwitch from "../../components/ThemeSwitch.astro";
+import "../../custom.css";
+import { withBase } from "../../lib/withBase";
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>REST API Reference | Connxio Documentation</title>
+    <meta
+      name="description"
+      content="Interactive OpenAPI reference for the Connxio REST API (v3, v2, and v1)."
+    />
+    <link rel="shortcut icon" href={withBase("/favicon.ico")} />
+    <script is:inline>
+      (() => {
+        const stored =
+          typeof localStorage !== "undefined" &&
+          localStorage.getItem("starlight-theme");
+        const theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="api-header">
+      <div class="left-group">
+        <a class="site-logo" href={withBase("/")}>
+          <img
+            class="logo-dark"
+            src={withBase("/img/connxio-logo-dark.svg")}
+            alt="Connxio"
+          />
+          <img
+            class="logo-light"
+            src={withBase("/img/connxio-logo-light.svg")}
+            alt="Connxio"
+          />
+        </a>
+      </div>
+      <nav class="header-nav" aria-label="Main">
+        <a class="header-link" href={withBase("/")}>Docs</a>
+        <a class="header-link" href={withBase("/reference/")} aria-current="page">REST API</a>
+      </nav>
+      <div class="right-group">
+        <ThemeSwitch />
+        <a
+          class="header-icon"
+          href="https://app.connxio.com"
+          target="_blank"
+          rel="noopener"
+        >
+          Portal ↗
+        </a>
+      </div>
+    </header>
+
+    <main class="api-main">
+      <ScalarComponent
+        renderMode="client"
+        configuration={{
+          sources: [
+            {
+              title: "Connxio API v3.0",
+              slug: "v3",
+              url: withBase("/openapi/v3.json"),
+              default: true,
+              agent: { disabled: true },
+            },
+            {
+              title: "Connxio API v2.0",
+              slug: "v2",
+              url: withBase("/openapi/v2.json"),
+              agent: { disabled: true },
+            },
+            {
+              title: "Connxio API v1.0",
+              slug: "v1",
+              url: withBase("/openapi/v1.json"),
+              agent: { disabled: true },
+            },
+          ],
+          theme: "default",
+          darkMode: true,
+          hideDarkModeToggle: true,
+          hideClientButton: true,
+          showDeveloperTools: "never",
+          telemetry: false,
+          persistAuth: true,
+          featuredClients: [
+            "shell/curl",
+            "csharp/httpclient",
+            "js/fetch",
+            "python/requests",
+          ],
+          authentication: {
+            preferredSecurityScheme: [["Connxio-Api-Key", "Bearer"]],
+          },
+          defaultHttpClient: {
+            targetKey: "shell",
+            clientKey: "curl",
+          },
+          customCss: `
+            :root {
+              --scalar-custom-header-height: 3.5rem;
+              --scalar-font: "Geist", system-ui, sans-serif;
+              --scalar-font-code: "Geist Mono", ui-monospace, monospace;
+            }
+            .dark-mode {
+              --scalar-background-1: #0d0f12;
+              --scalar-background-2: #14181d;
+              --scalar-background-3: #181c22;
+              --scalar-border-color: #262b33;
+              --scalar-sidebar-background-1: #0d0f12;
+              --scalar-sidebar-border-color: #262b33;
+              --scalar-sidebar-item-hover-background: #14181d;
+              --scalar-sidebar-item-active-background: #181c22;
+              --scalar-color-1: #f5f7fa;
+              --scalar-color-2: #dfe6ee;
+              --scalar-color-3: #9aa6b4;
+              --scalar-color-accent: #22d3ee;
+            }
+            .light-mode {
+              --scalar-background-1: #ffffff;
+              --scalar-background-2: #f6f7f9;
+              --scalar-background-3: #eef0f3;
+              --scalar-border-color: #e2e5ea;
+              --scalar-sidebar-background-1: #ffffff;
+              --scalar-sidebar-border-color: #e2e5ea;
+              --scalar-sidebar-item-hover-background: #f6f7f9;
+              --scalar-sidebar-item-active-background: #eef0f3;
+              --scalar-color-1: #0d0f12;
+              --scalar-color-2: #1f2937;
+              --scalar-color-3: #4b5563;
+              --scalar-color-accent: #0e7490;
+            }
+          `,
+        }}
+      />
+    </main>
+
+    <script is:inline>
+      (() => {
+        const applyScalarTheme = (effective) => {
+          const isDark = effective === "dark";
+          document.body.classList.toggle("dark-mode", isDark);
+          document.body.classList.toggle("light-mode", !isDark);
+
+          const clientEl = document.querySelector("[data-scalar-client]");
+          if (clientEl && clientEl.dataset.configuration) {
+            try {
+              const cfg = JSON.parse(clientEl.dataset.configuration);
+              cfg.darkMode = isDark;
+              clientEl.dataset.configuration = JSON.stringify(cfg);
+            } catch {}
+          }
+        };
+
+        applyScalarTheme(document.documentElement.dataset.theme || "dark");
+        window.addEventListener("cx-theme-change", (e) => {
+          applyScalarTheme(e.detail.effective);
+        });
+      })();
+    </script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--ink);
+        color: var(--fg-soft);
+        font-family: var(--sl-font);
+      }
+
+      .api-header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: 3.5rem;
+        padding: 0 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: color-mix(in srgb, var(--ink) 92%, transparent);
+        -webkit-backdrop-filter: saturate(140%) blur(12px);
+        backdrop-filter: saturate(140%) blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .left-group,
+      .right-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .site-logo {
+        display: flex;
+        align-items: center;
+        text-decoration: none;
+      }
+
+      .site-logo img {
+        height: 1.35rem;
+        width: auto;
+        display: block;
+      }
+
+      :root[data-theme="light"] .logo-dark {
+        display: none;
+      }
+      :root:not([data-theme="light"]) .logo-light {
+        display: none;
+      }
+
+      .header-nav {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-left: auto;
+      }
+
+      .header-link {
+        height: 32px;
+        color: var(--muted);
+        border-radius: 8px;
+        align-items: center;
+        padding: 0 10px;
+        font-size: 14px;
+        font-weight: 450;
+        text-decoration: none;
+        white-space: nowrap;
+        display: inline-flex;
+        transition: color 120ms ease, background-color 120ms ease;
+      }
+
+      .header-link:hover {
+        color: var(--fg);
+        background: var(--ink-raised);
+      }
+
+      .header-link[aria-current="page"] {
+        color: var(--fg);
+        font-weight: 500;
+      }
+
+      .right-group {
+        margin-left: 6px;
+      }
+
+      .header-icon {
+        height: 32px;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        background: transparent;
+        border-radius: 8px;
+        align-items: center;
+        padding: 0 10px;
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        text-decoration: none;
+        display: inline-flex;
+        transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+      }
+
+      .header-icon:hover {
+        color: var(--fg);
+        border-color: var(--border-strong);
+        background: var(--ink-raised);
+      }
+    </style>
+  </body>
+</html>

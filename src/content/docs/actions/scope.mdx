@@ -1,0 +1,69 @@
+---
+title: "Scope"
+action_group: "Control"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Scope action groups other actions into a container. Use it to organize a section of an integration, apply a shared condition to a group of actions, or attach user defined properties that all actions inside the scope inherit.
+
+Drag the actions you want to group into the scope (setting each child action's `scopeId` to the scope's `id`). Connxio runs the entry action inside the scope first, and `runAfter` links determine how subsequent actions inside the scope run. A scope with no actions inside it is skipped and processing continues with the next action after the scope.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format. The scope's own **Condition** and **Output format** apply only to entering the scope; actions inside the scope evaluate their own conditions and inherit output format from the scope unless they set their own.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+User defined properties: # optional key/value pairs added to message metadata inside the scope
+  Test: test # value supports CxMaL expressions
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Scope
+properties:
+  predefinedUserProperties: # optional key/value map; values support CxMaL
+    Test: "test"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Scope",
+  "properties": {
+    "predefinedUserProperties": {
+      "Test": "test"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## User defined properties
+
+Define key/value pairs that are added to the message metadata when the scope is entered, and made available to every action inside the scope, including messages produced by splitting or batching within it.
+
+### `User defined properties`
+
+A map of metadata keys and values scoped to the actions inside this container. In the portal, each row specifies a **Key** (the property name added to the message metadata) and a **Value** (the property value, which supports [CxMaL](/cxmal/connxio-macro-language/) expressions). Use **Add property** to add a row, and the trash icon to remove one.
+
+- **Field:** `properties.predefinedUserProperties`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  predefinedUserProperties:
+    Test: "test"
+  ```
+
+A property is only added if no property with the same key already exists on the message, so an inner scope can't override a property set by an outer scope. When processing leaves the scope, its user defined properties are removed from the message metadata; they don't leak into actions that run after the scope.
+
+## Limitations
+
+A scope currently runs a single entry action; branching to multiple entry actions inside a scope isn't supported.

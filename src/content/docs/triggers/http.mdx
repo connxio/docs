@@ -1,0 +1,201 @@
+---
+title: "HTTP"
+trigger_group: "HTTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The HTTP trigger calls an endpoint on a schedule and makes the response content available to subsequent actions.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Method: POST # GET, POST, PUT, DELETE, or PATCH
+URL: https://example.com/api/messages # required
+Authorization: my-http-security-config # optional security configuration
+Headers: # optional request headers
+  Content-Type: application/json
+  Accept: application/json
+Body: '{"query": "new"}' # optional request body
+Custom timeout (seconds): 60 # 10-180 seconds; default: 60
+Use date delta: false # default: false
+Use paging: false # default: false
+Paging type: Continuation token # Continuation token, Next link (replace url), or Next link (append url)
+Path/prop name: nextPageToken # required when Use paging is enabled
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: REST
+intervalExpression: "*/5 * * * *"
+properties:
+  httpVerb: "POST" # required: GET, POST, PUT, DELETE, or PATCH
+  endpointURL: "https://example.com/api/messages" # required
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # optional security configuration id
+  headers:
+    Content-Type: "application/json"
+    Accept: "application/json"
+  body: '{"query": "new"}' # optional
+  customTimeout: 60 # 10-180; default: 60
+  useDateDelta: false # default: false
+  usePaging: false # default: false
+  # pagingType: ContinuationToken # ContinuationToken or NextLink (when usePaging is true)
+  # nextLinkType: Append # Replace or Append (when pagingType is NextLink)
+  # pathName: "nextPageToken" # required when usePaging is true
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "REST",
+  "intervalExpression": "*/5 * * * *",
+  "properties": {
+    "httpVerb": "POST",
+    "endpointURL": "https://example.com/api/messages",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "headers": {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
+    "body": "{\"query\": \"new\"}",
+    "customTimeout": 60,
+    "useDateDelta": false,
+    "usePaging": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Request settings
+
+### `Method`
+
+The HTTP method to use when calling the endpoint.
+
+- **Field:** `properties.httpVerb`
+- **Type:** `"GET"` | `"POST"` | `"PUT"` | `"DELETE"` | `"PATCH"` *(required)*
+- **Default:** `"POST"`
+- **Example:** `httpVerb: "POST"`
+
+### `URL`
+
+The endpoint to call.
+
+- **Field:** `properties.endpointURL`
+- **Type:** `string` *(required)*
+- **Example:** `endpointURL: "https://example.com/api/messages"`
+
+### `Authorization`
+
+Select the [security configuration](/integrations/security-configurations/) used to authenticate the request, if required by the endpoint. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(optional)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Headers`
+
+Additional request headers required by the endpoint, such as authentication or content type headers.
+
+- **Field:** `properties.headers`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  headers:
+    Content-Type: "application/json"
+    Accept: "application/json"
+  ```
+
+### `Body`
+
+The content to send in the request body.
+
+- **Field:** `properties.body`
+- **Type:** `string` *(optional)*
+- **Example:** `body: '{"query": "new"}'`
+
+## HTTP settings
+
+### `Custom timeout (seconds)`
+
+How long to wait for the endpoint to respond before the request times out, in seconds (`10`–`180`).
+
+- **Field:** `properties.customTimeout`
+- **Type:** `integer`
+- **Default:** `60`
+- **Example:** `customTimeout: 60`
+
+### `Use date delta`
+
+Enables a date value that advances between scheduled runs. Use it in the URL, body, or a header to request data from a starting date. See [Date delta](#date-delta) for details.
+
+- **Field:** `properties.useDateDelta`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useDateDelta: true`
+
+### `Use paging`
+
+Retrieves multiple pages from the endpoint using a next link or continuation token. See [Paging](#paging) for details.
+
+- **Field:** `properties.usePaging`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `usePaging: true`
+
+## Date delta
+
+With **Use date delta** enabled, use the date macro's `UseDateTimeDelta` option in the request URL, body, or a header value. It provides a starting date for the request and advances to the current date and time on the next run.
+
+See the [date macro](/cxmal/macros/date/) for syntax and formatting options.
+
+## Paging
+
+Enable **Use paging** to configure the following settings.
+
+### `Paging type`
+
+Choose Continuation token, Next link (replace url), or Next link (append url).
+
+- **Field:** `properties.pagingType` (and `properties.nextLinkType` when `pagingType` is `"NextLink"`)
+- **Type:** `"ContinuationToken"` | `"NextLink"` *(required when `usePaging` is `true`)*
+- **Example:** `pagingType: "ContinuationToken"`
+
+Values:
+
+- `Continuation token` (`pagingType: "ContinuationToken"`): Replaces `[continuationToken]` in the URL, body, or a header value with the token from the configured response property. Requests continue until the token is empty or 50 pages have been requested.
+- `Next link (replace url)` (`pagingType: "NextLink"`, `nextLinkType: "Replace"`): Replaces the request URL with the next link from the configured response property.
+- `Next link (append url)` (`pagingType: "NextLink"`, `nextLinkType: "Append"`): Appends the next link from the configured response property to the request URL.
+
+For both next-link types, requests continue until the configured response property no longer contains a valid URI.
+
+### `Path/prop name`
+
+The path or property name in the API response containing the continuation token or next link.
+
+- **Field:** `properties.pathName`
+- **Type:** `string` *(required when `usePaging` is `true`)*
+- **Example:** `pathName: "nextPageToken"`
+
+## Logging
+
+Connxio adds an `InterchangeId` header to each request so the endpoint can include it in its logs.
+
+## Retry
+
+If a scheduled request fails before content is retrieved, Connxio retries every 60 seconds until it succeeds, even when the configured trigger interval is longer.
+
+Failures after content is retrieved use the catastrophic retry handling described in [Retry](/integrations/retry/).
+
+## Limitations
+
+The endpoint must be available and responsive for Connxio to retrieve data. Configure the authentication and request settings required by the API, and monitor its availability and performance.

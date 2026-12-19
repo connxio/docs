@@ -1,0 +1,134 @@
+---
+// Opens the current page in an AI assistant with a pre-filled prompt.
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const promptText = `Read ${pageUrl} and prepare to answer questions about it.`;
+const prompt = encodeURIComponent(promptText);
+// Hosted launcher opens the GitHub Copilot app if installed, otherwise shows a fallback page.
+const copilotAppLink = `ghapp://session/new?prompt=${prompt}`;
+
+const targets = [
+  {
+    label: "GitHub Copilot",
+    href: `https://github.com/copilot/app/launch?open=${encodeURIComponent(copilotAppLink)}`,
+  },
+  { label: "Claude", href: `https://claude.ai/new?q=${prompt}` },
+  { label: "ChatGPT", href: `https://chatgpt.com/?hints=search&q=${prompt}` },
+];
+---
+
+<details class="open-with-ai not-content" data-open-with-ai>
+  <summary>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 8V4H8"></path>
+      <rect width="16" height="12" x="4" y="8" rx="2"></rect>
+      <path d="M2 14h2"></path>
+      <path d="M20 14h2"></path>
+      <path d="M15 13v2"></path>
+      <path d="M9 13v2"></path>
+    </svg>
+    <span>Open with AI</span>
+  </summary>
+  <ul>
+    {
+      targets.map(({ label, href }) => (
+        <li>
+          <a href={href} target="_blank" rel="noopener noreferrer">
+            {label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>
+
+<script>
+  const menus = () => document.querySelectorAll<HTMLDetailsElement>("[data-open-with-ai]");
+
+  document.addEventListener("click", (event) => {
+    for (const menu of menus()) {
+      if (!menu.contains(event.target as Node) || (event.target as Element).closest("a")) {
+        menu.open = false;
+      }
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    for (const menu of menus()) {
+      if (!menu.open) continue;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    }
+  });
+</script>
+
+<style>
+  .open-with-ai {
+    position: relative;
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover,
+  .open-with-ai[open] summary {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent);
+  }
+
+  ul {
+    position: absolute;
+    z-index: 10;
+    top: 100%;
+    right: 0;
+    min-width: 10rem;
+    margin: 0.25rem 0 0;
+    padding: 0.25rem 0;
+    list-style: none;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.4rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  a {
+    display: block;
+    padding: 0.35rem 0.75rem;
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-xs);
+    text-decoration: none;
+  }
+
+  a:hover,
+  a:focus-visible {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent);
+  }
+</style>

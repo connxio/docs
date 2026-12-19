@@ -1,0 +1,103 @@
+---
+title: "Azure File Share"
+action_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure File Share action writes message content to files in an Azure Storage file share.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-storage-connection # required: Connection String
+File share name: outgoing-files # required
+Directory: orders # optional; leave empty for root directory
+
+# Advanced settings
+File name: "{filename}" # optional CxMaL pattern; defaults to interchange ID
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageFile
+properties:
+  type: "file"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  containerName: "outgoing-files" # required file share name
+  directory: "orders" # optional; root directory if omitted
+  outboundFilenamePattern: "{filename}" # optional CxMaL file name pattern
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageFile",
+  "properties": {
+    "type": "file",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "containerName": "outgoing-files",
+    "directory": "orders",
+    "outboundFilenamePattern": "{filename}"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) ([Connection string](/integrations/security-configurations/connection-string/)) containing the connection properties for your Azure Storage account. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `File share name`
+
+The file share to write files to. The file share must already exist. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "outgoing-files"`
+
+### `Directory`
+
+The destination directory within the file share. Leave empty to write to the root directory. When specified, the directory must already exist.
+
+- **Field:** `properties.directory`
+- **Type:** `string` *(optional)*
+- **Default:** root directory
+- **Example:** `directory: "orders"`
+
+## Advanced settings
+
+### `File name`
+
+The name of the file to write, without the file extension (Connxio appends the outgoing format extension automatically). Use [CxMaL](/cxmal/connxio-macro-language/) macros to build a dynamic file name from message content or metadata. Defaults to the message's interchange ID when omitted.
+
+- **Field:** `properties.outboundFilenamePattern`
+- **Type:** `string` *(optional)*
+- **Default:** interchange ID
+- **Example:** `outboundFilenamePattern: "{filename}"`
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Retry
+
+See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.

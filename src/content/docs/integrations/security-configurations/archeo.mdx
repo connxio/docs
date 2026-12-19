@@ -1,0 +1,59 @@
+---
+title: "Archeo"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store the API key used for Archeo logging.
+
+Create a security configuration with **Archeo** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Archeo API Key: "<archeo-api-key>" # required
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 5 # Archeo
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  archeoKey:
+    decryptedValue: "<archeo-api-key>" # required
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 5,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "archeoKey": {
+      "decryptedValue": "<archeo-api-key>"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Archeo API Key`
+
+The API key provided by Archeo to authenticate logging requests.
+
+- **Field:** `globalSecurityProperties.archeoKey`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required)*
+- **Example:**
+  ```yaml
+  archeoKey:
+    decryptedValue: "<archeo-api-key>"
+  ```

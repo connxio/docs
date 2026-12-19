@@ -1,0 +1,266 @@
+---
+import type { StarlightRouteData } from "@astrojs/starlight/route-data";
+import { Icon, Badge } from "@astrojs/starlight/components";
+import SidebarRestorePoint from "@astrojs/starlight/components/SidebarRestorePoint.astro";
+
+type SidebarEntry = StarlightRouteData["sidebar"][number];
+type SidebarLink = Extract<SidebarEntry, { type: "link" }>;
+
+interface Props {
+  sublist: SidebarEntry[];
+  nested?: boolean;
+}
+
+const { sublist, nested } = Astro.props;
+
+function hasCurrentEntry(entries: SidebarEntry[]): boolean {
+  return entries.some((item) =>
+    item.type === "link" ? item.isCurrent : hasCurrentEntry(item.entries),
+  );
+}
+
+function resolveGroupHeader(entry: Extract<SidebarEntry, { type: "group" }>): {
+  href?: string;
+  isCurrent: boolean;
+  children: SidebarEntry[];
+} {
+  const first = entry.entries[0];
+  if (first?.type === "link") {
+    if (first.attrs?.["data-group-link"] === "true") {
+      return {
+        href: first.href,
+        isCurrent: first.isCurrent,
+        children: entry.entries.slice(1),
+      };
+    }
+    if (first.attrs?.["data-parent-href"] === "true") {
+      return {
+        href: first.href,
+        isCurrent: false,
+        children: entry.entries,
+      };
+    }
+  }
+  return {
+    href: undefined,
+    isCurrent: false,
+    children: entry.entries,
+  };
+}
+---
+
+<ul class:list={{ "top-level": !nested }}>
+  {
+    sublist.map((entry) => {
+      if (entry.type === "link") {
+        const {
+          "data-group-link": _gl,
+          "data-parent-href": _ph,
+          class: linkClass,
+          ...restAttrs
+        } = entry.attrs ?? {};
+        return (
+          <li>
+            <a
+              href={entry.href}
+              aria-current={entry.isCurrent ? "page" : undefined}
+              class:list={[{ large: !nested }, linkClass]}
+              {...restAttrs}
+            >
+              <span>{entry.label}</span>
+              {entry.badge && (
+                <Badge
+                  variant={entry.badge.variant}
+                  class={entry.badge.class}
+                  text={entry.badge.text}
+                />
+              )}
+            </a>
+          </li>
+        );
+      }
+
+      const { href, isCurrent, children } = resolveGroupHeader(entry);
+      const isOpen = hasCurrentEntry(entry.entries) || !entry.collapsed;
+
+      return (
+        <li>
+          <details open={isOpen}>
+            <summary class:list={[{ "is-current-group": isCurrent }]}>
+              {href ? (
+                <a
+                  href={href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  class="group-label group-link"
+                >
+                  <span class="large">{entry.label}</span>
+                  {entry.badge && (
+                    <Badge
+                      variant={entry.badge.variant}
+                      class={entry.badge.class}
+                      text={entry.badge.text}
+                    />
+                  )}
+                </a>
+              ) : (
+                <span class="group-label">
+                  <span class="large">{entry.label}</span>
+                  {entry.badge && (
+                    <Badge
+                      variant={entry.badge.variant}
+                      class={entry.badge.class}
+                      text={entry.badge.text}
+                    />
+                  )}
+                </span>
+              )}
+              <Icon name="right-caret" class="caret" size="1.25rem" />
+            </summary>
+            <SidebarRestorePoint />
+            <Astro.self sublist={children} nested />
+          </details>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  @layer starlight.core {
+    ul {
+      --sl-sidebar-item-padding-inline: 0.625rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    li {
+      overflow-wrap: anywhere;
+    }
+
+    /* Nested sublists */
+    ul ul {
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+
+    ul ul li {
+      margin-inline-start: 0.5rem;
+      border-inline-start: 1px solid var(--border);
+      padding-inline-start: 0.5rem;
+    }
+
+    .large {
+      font-family: var(--sl-font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+    }
+
+    /* Top-level standalone links (e.g. Home) */
+    .top-level > li > a > span {
+      font-family: var(--sl-font);
+      font-size: 14px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .top-level > li + li {
+      margin-top: 14px;
+    }
+
+    /* Nested sub-group headers (e.g. Security configurations, Azure Storage) */
+    ul ul summary .large {
+      font-size: 11px;
+    }
+
+    summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 4px var(--sl-sidebar-item-padding-inline);
+      margin-bottom: 4px;
+      border-radius: 6px;
+      line-height: 1.4;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    summary:hover .large {
+      color: var(--fg-soft);
+    }
+
+    summary.is-current-group,
+    summary.is-current-group:hover {
+      background-color: var(--raised);
+      box-shadow: inset 2px 0 0 var(--cyan);
+    }
+
+    summary.is-current-group .large {
+      color: var(--fg);
+    }
+
+    summary::marker,
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .group-link {
+      flex: 1;
+      min-width: 0;
+      padding: 0;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    .caret {
+      color: var(--subtle);
+      transition: transform 0.15s ease-in-out, color 0.15s ease;
+      flex-shrink: 0;
+      font-size: 1rem;
+    }
+    summary:hover .caret {
+      color: var(--fg-soft);
+    }
+    :global([dir="rtl"]) .caret {
+      transform: rotateZ(180deg);
+    }
+    [open] > summary .caret {
+      transform: rotateZ(90deg);
+    }
+
+    a {
+      display: block;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 4px var(--sl-sidebar-item-padding-inline);
+      font-size: 14px;
+      line-height: 1.5;
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    a:hover,
+    a:focus {
+      color: var(--fg);
+      background-color: var(--ink-raised);
+    }
+
+    a[aria-current="page"]:not(.group-link),
+    a[aria-current="page"]:not(.group-link):hover,
+    a[aria-current="page"]:not(.group-link):focus {
+      font-weight: 500;
+      color: var(--fg);
+      background-color: var(--raised);
+      box-shadow: inset 2px 0 0 var(--cyan);
+    }
+
+    a > *:not(:last-child),
+    .group-label > *:not(:last-child) {
+      margin-inline-end: 0.25em;
+    }
+  }
+</style>

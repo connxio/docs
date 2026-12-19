@@ -1,0 +1,52 @@
+---
+import { withBase } from "../lib/withBase";
+interface Props {
+  project: string;
+}
+
+const { project } = Astro.props;
+let entryId = "";
+try {
+  entryId = Astro.locals.starlightRoute?.entry?.id ?? "";
+} catch {
+  // starlightRoute is unavailable outside Starlight pages (e.g. llms.txt rendering).
+}
+const firstSegment = entryId.split("/")[0] ?? "";
+const version = /^\d+\./.test(firstSegment) ? firstSegment : "current";
+const url = withBase(`/downloads/code-components/${version}/${project}.zip`);
+---
+
+<p class="code-download not-content">
+  <a class="download-btn" download href={url}>
+    <span aria-hidden="true">↓</span>
+    <span>Download {project === "Ack" ? "ACK" : project} .NET project (ZIP)</span>
+  </a>
+</p>
+
+<style>
+  .code-download {
+    margin: 1rem 0 1.25rem;
+  }
+
+  .download-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 40px;
+    padding: 0 1rem;
+    border-radius: 10px;
+    background: var(--cyan);
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--cyan-bright) 40%, transparent) inset,
+      0 8px 30px -10px color-mix(in srgb, var(--cyan) 55%, transparent);
+    transition: background-color 150ms ease;
+  }
+
+  .download-btn:hover {
+    background: var(--cyan-bright);
+  }
+</style>

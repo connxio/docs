@@ -1,0 +1,74 @@
+---
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+import type { StarlightRouteData } from "@astrojs/starlight/route-data";
+import VersionNotice from "starlight-versions/components/VersionNotice.astro";
+import OpenWithAi from "./OpenWithAi.astro";
+
+type SidebarEntry = StarlightRouteData["sidebar"][number];
+
+function findParentGroupLabel(
+  entries: SidebarEntry[],
+  parentLabel?: string,
+): string | undefined {
+  for (const item of entries) {
+    if (item.type === "link") {
+      if (item.isCurrent) return parentLabel;
+    } else {
+      const first = item.entries[0];
+      if (
+        first?.type === "link" &&
+        first.attrs?.["data-group-link"] === "true" &&
+        first.isCurrent
+      ) {
+        return parentLabel;
+      }
+      const found = findParentGroupLabel(item.entries, item.label);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+const { entry, sidebar } = Astro.locals.starlightRoute;
+const hideTitle = entry.data.hide_title === true;
+const sectionLabel = hideTitle ? undefined : findParentGroupLabel(sidebar);
+---
+
+{
+  hideTitle ? (
+    <span id="_top" class="sl-hidden-page-title" aria-hidden="true" />
+  ) : (
+    <div class="ondocs-page-header">
+      <div class="ondocs-page-header-top">
+        {sectionLabel && <p class="ondocs-section-kicker">{sectionLabel}</p>}
+        <OpenWithAi />
+      </div>
+      <Default />
+    </div>
+  )
+}
+<VersionNotice />
+
+<style>
+  .ondocs-page-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 8px;
+  }
+
+  .ondocs-page-header-top :global(.open-with-ai) {
+    margin-inline-start: auto;
+  }
+
+  .ondocs-section-kicker {
+    font-family: var(--sl-font-mono);
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0;
+  }
+</style>

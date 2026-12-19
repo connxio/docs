@@ -1,0 +1,106 @@
+---
+---
+
+<div role="radiogroup" aria-label="Theme" class="ondocs-theme-switch not-content">
+  <button type="button" role="radio" data-theme-value="auto" aria-checked="false" aria-label="System" title="System">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="12.5" rx="2"></rect>
+      <path d="M8.5 20.5h7M12 16.5v4"></path>
+    </svg>
+  </button>
+  <button type="button" role="radio" data-theme-value="light" aria-checked="false" aria-label="Light" title="Light">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"></path>
+    </svg>
+  </button>
+  <button type="button" role="radio" data-theme-value="dark" aria-checked="false" aria-label="Dark" title="Dark">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+  function resolveEffective(pref: string): "light" | "dark" {
+    if (pref === "light" || pref === "dark") return pref;
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
+
+  function syncThemeSwitches() {
+    const stored = localStorage.getItem("starlight-theme");
+    const pref = stored === "light" || stored === "dark" ? stored : "auto";
+    const effective = resolveEffective(pref);
+    document.documentElement.dataset.theme = effective;
+
+    document.querySelectorAll<HTMLElement>(".ondocs-theme-switch").forEach((group) => {
+      group.querySelectorAll<HTMLButtonElement>("button[data-theme-value]").forEach((btn) => {
+        const active = btn.dataset.themeValue === pref;
+        btn.setAttribute("aria-checked", String(active));
+        btn.tabIndex = active ? 0 : -1;
+      });
+    });
+
+    window.dispatchEvent(new CustomEvent("cx-theme-change", { detail: { pref, effective } }));
+  }
+
+  function initThemeSwitches() {
+    document.querySelectorAll<HTMLElement>(".ondocs-theme-switch").forEach((group) => {
+      if (group.dataset.initialized === "true") return;
+      group.dataset.initialized = "true";
+
+      group.querySelectorAll<HTMLButtonElement>("button[data-theme-value]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.themeValue ?? "auto";
+          localStorage.setItem("starlight-theme", val === "light" || val === "dark" ? val : "");
+          syncThemeSwitches();
+        });
+      });
+    });
+    syncThemeSwitches();
+  }
+
+  initThemeSwitches();
+  document.addEventListener("astro:page-load", initThemeSwitches);
+  window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", syncThemeSwitches);
+</script>
+
+<style>
+  .ondocs-theme-switch {
+    background: color-mix(in srgb, var(--raised) 60%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    flex: none;
+    align-items: center;
+    padding: 2px;
+    display: inline-flex;
+  }
+
+  .ondocs-theme-switch button {
+    width: 26px;
+    height: 26px;
+    color: var(--muted);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    place-items: center;
+    padding: 0;
+    display: inline-grid;
+    transition: color 120ms ease, background-color 120ms ease;
+  }
+
+  .ondocs-theme-switch button:hover,
+  .ondocs-theme-switch button[aria-checked="true"] {
+    color: var(--fg);
+  }
+
+  .ondocs-theme-switch button[aria-checked="true"] {
+    background: var(--border);
+  }
+
+  .ondocs-theme-switch button:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: -2px;
+  }
+</style>

@@ -1,0 +1,169 @@
+---
+title: "Azure Table"
+trigger_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure Table trigger retrieves rows from an Azure Storage table for subsequent actions.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-storage-connection # required: Connection String
+Table name: Orders # required
+
+# Advanced settings
+Pick limit: 100 # optional max rows per pickup
+File pick sort method: None # None, Text, or Date (shown when Pick limit is set)
+Query filter type: Query table # None, Query table, or Custom query
+Query filter: # when Query filter type is Query table
+  PartitionKey: orders
+  RowKey: "1001"
+# Custom query: "PartitionKey eq 'orders' and RowKey eq '1001'" # when Query filter type is Custom query
+Wrapper: None # None, Json, or Xml
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageTable
+intervalExpression: "*/5 * * * *"
+wrapperType: None # None, Json, or Xml
+properties:
+  type: "table"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  containerName: "Orders" # required table name
+  filePickLimit: 100 # optional
+  filePickSortType: "None" # "None", "Text", or "Date"
+  queryTable: true # true to filter rows; false or omitted to fetch all rows
+  queryFilter: # PartitionKey and/or RowKey equality filter
+    PartitionKey: "orders"
+    RowKey: "1001"
+  # customQueryFilter: true # set with queryTable: true to use customQuery
+  # customQuery: "PartitionKey eq 'orders' and RowKey eq '1001'"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageTable",
+  "intervalExpression": "*/5 * * * *",
+  "wrapperType": "None",
+  "properties": {
+    "type": "table",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "containerName": "Orders",
+    "filePickLimit": 100,
+    "filePickSortType": "None",
+    "queryTable": true,
+    "queryFilter": {
+      "PartitionKey": "orders",
+      "RowKey": "1001"
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) ([Connection string](/integrations/security-configurations/connection-string/)) containing the connection properties for your Azure Storage account. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Table name`
+
+The table to retrieve rows from. The table must already exist. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "Orders"`
+
+## Advanced settings
+
+### `Pick limit`
+
+The maximum number of rows to retrieve per pickup. Use this to limit the load on receiving services.
+
+- **Field:** `properties.filePickLimit`
+- **Type:** `integer` *(optional)*
+- **Example:** `filePickLimit: 100`
+
+### `File pick sort method`
+
+Shown when `Pick limit` is set. Controls how retrieved rows are sorted before applying the pick limit.
+
+- **Field:** `properties.filePickSortType`
+- **Type:** `"None"` | `"Text"` | `"Date"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `filePickSortType: "Date"`
+
+Values:
+
+- `None` (`"None"`): Uses the table query order without sorting.
+- `Text` (`"Text"`): Sorts rows alphabetically by `RowKey`.
+- `Date` (`"Date"`): Sorts rows chronologically by entity `Timestamp`.
+
+### `Query filter type`
+
+Select how rows are filtered during pickup.
+
+- **Field:** `properties.queryTable` and `properties.customQueryFilter`
+- **Type:** `boolean` *(optional)*
+- **Default:** `None` (`queryTable` and `customQueryFilter` unset)
+
+Values:
+
+- `None`: Retrieves rows without a filter (`queryTable: false` or omitted).
+- `Query table`: Enables key-value filtering by `PartitionKey` and/or `RowKey` (`queryTable: true` with `properties.queryFilter`).
+- `Custom query`: Enables an OData filter expression (`queryTable: true` and `customQueryFilter: true` with `properties.customQuery`).
+
+### `Query filter`
+
+Shown when `Query filter type` is `Query table`. Maps `PartitionKey` and/or `RowKey` to exact string values to match.
+
+- **Field:** `properties.queryFilter`
+- **Type:** `Record<"PartitionKey" | "RowKey", string>` *(required when `queryTable` is `true` and `customQueryFilter` is not `true`)*
+- **Example:**
+  ```yaml
+  queryFilter:
+    PartitionKey: "orders"
+    RowKey: "1001"
+  ```
+
+### `Custom query`
+
+Shown when `Query filter type` is `Custom query`. An Azure Table Storage OData filter string used to select rows. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.customQuery`
+- **Type:** `string` *(required when `customQueryFilter` is `true`)*
+- **Example:** `customQuery: "PartitionKey eq 'orders' and RowKey eq '1001'"`
+
+### `Wrapper`
+
+Choose `Json`, `Xml`, or `None` to match the incoming message. A wrapper carries metadata around the message content. See [Wrapper](/interaction/wrappers/) for details.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`
+
+## Retry
+
+If a scheduled pickup fails before the message is retrieved, Connxio retries every 60 seconds until pickup succeeds, even when the configured trigger interval is longer.
+
+After pickup, Connxio cannot guarantee that a message can be returned to external storage. Failures at this stage use the catastrophic retry handling described in [Retry](/integrations/retry/).

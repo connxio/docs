@@ -1,0 +1,108 @@
+---
+title: "Azure Queue"
+trigger_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure Queue trigger retrieves messages from an Azure Storage queue for subsequent actions.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-storage-connection # required: Connection String
+Queue name: incoming-messages # required
+
+# Advanced settings
+Pick limit: 100 # optional max messages per pickup
+Use pure message sending: false # default: false
+Wrapper: None # None, Json, or Xml
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageQueue
+wrapperType: None # None, Json, or Xml
+properties:
+  type: "queue"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  containerName: "incoming-messages" # required queue name
+  filePickLimit: 100 # optional
+  usePureMessageSending: false # default: false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageQueue",
+  "wrapperType": "None",
+  "properties": {
+    "type": "queue",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "containerName": "incoming-messages",
+    "filePickLimit": 100,
+    "usePureMessageSending": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) ([Connection string](/integrations/security-configurations/connection-string/)) containing the connection properties for your Azure Storage account. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Queue name`
+
+The queue to retrieve messages from. The queue must already exist. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "incoming-messages"`
+
+## Advanced settings
+
+### `Pick limit`
+
+The maximum number of messages to retrieve per pickup. Use this to limit the load on receiving services.
+
+- **Field:** `properties.filePickLimit`
+- **Type:** `integer` *(optional)*
+- **Example:** `filePickLimit: 100`
+
+### `Use pure message sending`
+
+Enable when the queue contains the actual message content. When disabled, Connxio expects a `SasUri` (or JSON blob reference) pointing to the content in Blob Storage.
+
+- **Field:** `properties.usePureMessageSending`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `usePureMessageSending: true`
+
+### `Wrapper`
+
+Choose `Json`, `Xml`, or `None` to match the incoming message. A wrapper carries metadata around the message content. See [Wrapper](/interaction/wrappers/) for details.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`
+
+## Retry
+
+See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.

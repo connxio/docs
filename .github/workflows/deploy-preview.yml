@@ -1,4 +1,6 @@
-# .github/workflows/preview.yml
+# Deploys each PR to the Azure Storage static website under /pr-<number>/.
+# Requires repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID,
+# AZURE_SUBSCRIPTION_ID, AZURE_STORAGE_ACCOUNT and PREVIEW_BASE_URL.
 name: Deploy PR previews
 
 on:
@@ -8,35 +10,70 @@ on:
       - reopened
       - synchronize
 
-concurrency: preview-${{ github.ref }}
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+concurrency: preview-${{ github.event.number }}
 
 jobs:
   deploy-preview:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.deployment-url }}
+    # Fork PRs get no OIDC token or write access.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    env:
+      PREVIEW_DIR: pr-${{ github.event.number }}
+      PREVIEW_URL: ${{ vars.PREVIEW_BASE_URL }}/pr-${{ github.event.number }}/
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
-    
+        uses: actions/checkout@v7
+
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-            node-version: 18.x
-            cache: yarn
-            cache-dependency-path: ./yarn.lock
+          node-version: 22.x
 
-      - name: Install and Build
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+        env:
+          BASE_PATH: /${{ env.PREVIEW_DIR }}/
+
+      - name: Azure login
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Upload preview
         run: |
-          yarn install --frozen-lockfile
-          yarn build
+          az storage blob delete-batch --auth-mode login \
+            --account-name "${{ vars.AZURE_STORAGE_ACCOUNT }}" \
+            --source '$web' --pattern "$PREVIEW_DIR/*" --only-show-errors
+          az storage blob upload-batch --auth-mode login \
+            --account-name "${{ vars.AZURE_STORAGE_ACCOUNT }}" \
+            --destination '$web' --destination-path "$PREVIEW_DIR" \
+            --source dist --overwrite --only-show-errors --output none
 
-      - name: Deploy preview
-        uses: rossjrw/pr-preview-action@v1
-        id: deployment
+      - name: Publish preview URL to run summary
+        run: |
+          echo "::notice title=Preview deployed::$PREVIEW_URL"
+          echo "### 🚀 Preview: [$PREVIEW_URL]($PREVIEW_URL)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment preview URL
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
-          source-dir: ./build/
-          preview-branch: gh-pages
-          umbrella-dir: pr-preview
-          action: auto
+          header: preview
+          message: |
+            🚀 Preview: ${{ env.PREVIEW_URL }}
+
+            Updated for ${{ github.event.pull_request.head.sha }}.

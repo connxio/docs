@@ -15,7 +15,7 @@ The portal is a useful starting point for preparing an integration before connec
 
 ## Connxio API
 
-The [Connxio API](/reference/connxio-api/) provides programmatic access to Connxio over HTTP. You can call it from any application or service that can make HTTP requests, without using a Connxio client package.
+The [Connxio API](/interaction/api/) provides programmatic access to Connxio over HTTP. You can call it from any application or service that can make HTTP requests, without using a Connxio client package.
 
 Use the API to send messages to an integration, submit batches of messages, or retrieve error information and performance metrics for your own monitoring tools. The API also exposes schema operations. Available operations vary by API version; the API reference includes a version selector and describes each endpoint's request format, authentication requirements, and responses.
 
@@ -30,6 +30,10 @@ To start sending messages through the API:
 For .NET applications, the [Connxio Interaction NuGet package](/interaction/nuget/introduction/) provides helpers for communicating with the Connxio API, Azure Blob Storage, and Azure Service Bus. Its HTTP handlers support synchronous and asynchronous interaction with the API.
 
 Use the package to simplify message sending and configuration in your application. Your integration must still be configured to receive the messages you send.
+
+## Connxio MCP server
+
+The [Connxio MCP server](/interaction/mcp/) lets AI assistants such as GitHub Copilot, Claude Code, and Codex work with Connxio through the Model Context Protocol. Use it to inspect and manage integrations, schemas, code components, and tests, or investigate errors, directly from your assistant.
 
 ## Message wrappers
 

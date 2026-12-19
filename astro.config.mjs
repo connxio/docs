@@ -338,6 +338,8 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: "Introduction", slug: "interaction/introduction" },
+            { label: "Connxio API", slug: "interaction/api" },
+            { label: "MCP server", slug: "interaction/mcp" },
             {
               label: "Connxio NuGet",
               collapsed: true,

@@ -6,6 +6,7 @@ import starlight from "@astrojs/starlight";
 import starlightVersions from "starlight-versions";
 import starlightLlmsTxt from "starlight-llms-txt";
 import starlightImageZoom from "starlight-image-zoom";
+import starlightLinksValidator from "starlight-links-validator";
 
 /**
  * Parses trailing `{#custom-id}` syntax in Markdown headings so Docusaurus
@@ -138,6 +139,10 @@ export default defineConfig({
         }),
         starlightLlmsTxt(),
         starlightImageZoom(),
+        starlightLinksValidator({
+          // Scalar API reference pages are custom (non-Starlight) pages that can't be validated.
+          exclude: [`${base}reference/`, `${base}reference/**/*`],
+        }),
         // Registered after starlight-versions so it doesn't warn about an existing
         // override; our PageTitle renders its VersionNotice itself.
         {

@@ -7,7 +7,7 @@ import CodeComponentDownload from "@components/CodeComponentDownload.astro";
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import RequiredNugetPackage from "@shared/RequiredNugetPackage.mdx";
 
-Connxio uses C# code components to [transform](/actions/code-transformation/), [split](/actions/splitting/), and [batch](/actions/batching/) data at multiple points in the pipeline, as well as to generate content for [ACK messages](/integrations/acknowledgment/). This page explains how to create, test, package, and upload them. Use the Map, Split, Batch, and ACK tabs below to choose the interface and example for your component type.
+Connxio uses C# code components to [transform](/actions/code-transformation/), [split](/actions/splitting/), and [batch](/actions/batching/) data at multiple points in the pipeline. This page explains how to create, test, package, and upload them. Use the Map, Split, and Batch tabs below to choose the interface and example for your component type.
 
 ## What is a code component?
 
@@ -25,7 +25,7 @@ We recommend .NET 10.0, but older versions may work as well.
 
 <RequiredNugetPackage />
 
-You can also download a .NET 10 class library for the Map, Split, Batch, and ACK examples below. Extract the ZIP, open the `.slnx` solution in your IDE, or run `dotnet build -c Release` in the extracted folder. Each download includes a starter template with placeholders for your logic and a README. The code shown below provides worked examples. Upload the compiled DLL to Connxio; the source ZIP is not an uploadable Zip Component.
+You can also download a .NET 10 class library for the Map, Split, and Batch examples below. Extract the ZIP, open the `.slnx` solution in your IDE, or run `dotnet build -c Release` in the extracted folder. Each download includes a starter template with placeholders for your logic and a README. The code shown below provides worked examples. Upload the compiled DLL to Connxio; the source ZIP is not an uploadable Zip Component.
 
 <hr style={{marginTop: '3rem', marginBottom: '2rem'}} />
 
@@ -183,55 +183,6 @@ public class MyFirstBatcher : IConnxioBatch
 Test `Batch` with several sample messages and verify that the output contains all expected values and the intended metadata.
 
 When uploading, select the batching component type.
-
-</TabItem>
-<TabItem label="Ack">
-
-### Ack component
-
-Implement `IConnXioAck` to generate the ACK content. The component receives a `success` parameter so it can create different content for successful and failed deliveries. The content can include delivery details or the original message itself.
-
-<CodeComponentDownload project="Ack" />
-
-```csharp project="Ack"
-using Newtonsoft.Json;
-using Connxio.NuGet.Public.Transformation.Interfaces;
-using Connxio.NuGet.Public.Transformation.Models;
-
-public class Mapper : IConnxioAck
-{
-    public TransformationContext Map(TransformationContext transformationContext, bool success)
-    {
-        //Add error handling as necessary, this will give better error messages in the logs
-        if (transformationContext.Content == null)
-            throw new ArgumentException("Message field is null");
-
-        //You can use newtonsoft and other basic nuget packages. Contact the Connxio team if you need a non supported package.
-        dynamic obj = JsonConvert.DeserializeObject(transformationContext.Content);
-
-        //Creating an instance of the ACK message to send
-        CustomAck ACK = new CustomAck
-        {
-            Id = obj.Id,
-            SuccessfulDelivery = success
-        };
-
-        //Replace content in the original TransformationContext with the new ACK content
-        transformationContext.Content = JsonConvert.SerializeObject(ACK);
-
-        //Return string representation of the ACK
-        return transformationContext;
-    }
-}
-
-public class CustomAck
-{
-    public string Id { get; set; }
-    public bool SuccessfulDelivery { get; set; }
-}
-```
-
-When uploading, select the mapping component type, and select it as the ACK code component in the outbound adapter's ACK options.
 
 </TabItem>
 </Tabs>

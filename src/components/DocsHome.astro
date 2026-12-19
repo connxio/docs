@@ -15,9 +15,9 @@ const paths = [
   },
   {
     number: "02",
-    title: "Make the flow your own",
+    title: "Transform and route messages",
     description:
-      "Work with message content, call other systems, and decide which steps run.",
+      "Modify message content, call external systems, and control which steps run.",
     links: [
       ["Write a script", "/actions/script/"],
       ["Call an HTTP endpoint", "/actions/http/"],
@@ -42,11 +42,9 @@ const paths = [
 
 <div class="docs-home not-content">
   <header class="hero">
-    <p class="eyebrow">Documentation / by Evidi</p>
     <h1>Connxio<span class="brand-dot">.</span></h1>
     <p class="headline">
-      Connect your systems.<br />
-      Shape what happens next.
+      Build and run integrations.
     </p>
     <p class="intro">
       Build integrations with triggers and actions. Receive a message, prepare
@@ -54,7 +52,7 @@ const paths = [
     </p>
     <div class="hero-links">
       <a class="primary" href={withBase("/integrations/getting-started/")}>
-        Create your first integration <span aria-hidden="true">→</span>
+        Get started <span aria-hidden="true">→</span>
       </a>
       <a class="text-link" href={withBase("/actions/")}>
         Explore actions
@@ -67,14 +65,14 @@ const paths = [
 
   <section class="flow-section" aria-labelledby="flow-title">
     <div class="section-heading">
-      <h2 id="flow-title">One message. Your flow.</h2>
-      <p>Explore the steps in an example integration.</p>
+      <h2 id="flow-title">Example integration</h2>
+      <p>Follow one message through a trigger and a set of actions.</p>
     </div>
     <div class="flow">
       <a class="node" href={withBase("/triggers/api/")}>
         <span class="node-label">Trigger</span>
         <strong>Receive via API</strong>
-        <span>A message starts the flow.</span>
+        <span>Starts the integration.</span>
         <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 19 19 5M5 5h14v14" />
         </svg>
@@ -83,7 +81,7 @@ const paths = [
       <a class="node" href={withBase("/actions/script/")}>
         <span class="node-label">Action</span>
         <strong>Prepare with a script</strong>
-        <span>Shape the message content.</span>
+        <span>Transforms the message content.</span>
         <svg class="arrow" aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5 19 19 5M5 5h14v14" />
         </svg>
@@ -138,7 +136,7 @@ const paths = [
 
   <aside class="migration" aria-labelledby="migration-title">
     <span class="eyebrow">Already using Connxio?</span>
-    <h2 id="migration-title">Take your next step with actions.</h2>
+    <h2 id="migration-title">Move to action-based integrations</h2>
     <p>
       See how subintegrations map to the new editor, rebuild your processing
       paths, and check the results before switching.

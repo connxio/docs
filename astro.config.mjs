@@ -131,8 +131,8 @@ export default defineConfig({
           },
           versions: [
             {
-              slug: "2.1.1",
-              label: "2.1.1",
+              slug: "2.0.0",
+              label: "2.0.0",
               redirect: "root",
             },
           ],
@@ -211,7 +211,6 @@ export default defineConfig({
             { label: "Metadata", slug: "integrations/metadata" },
             { label: "Rules", slug: "integrations/rules" },
             { label: "Retry", slug: "integrations/retry" },
-            { label: "ACK", slug: "integrations/acknowledgment" },
           ],
         },
         {

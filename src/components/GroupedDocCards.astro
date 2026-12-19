@@ -42,7 +42,7 @@ const entries = allDocs
       entry.id.startsWith(`${directory}/`) &&
       entry.id !== directory &&
       entry.id !== `${directory}/general-settings` &&
-      !entry.id.startsWith("2.1.1/"),
+      !entry.id.startsWith("2.0.0/"),
   )
   .sort((a, b) => {
     const ai = orderedSlugs.indexOf(a.id);

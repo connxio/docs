@@ -18,6 +18,6 @@ Connxio documentation built with [Astro](https://astro.build/) and [Starlight](h
 Documentation versions are managed with [`starlight-versions`](https://starlight-versions.vercel.app/):
 
 - **Current (`2.5.0`)**: `src/content/docs/` (sidebar in `astro.config.mjs`)
-- **Archived (`2.1.1`)**: `src/content/docs/2.1.1/` (sidebar in `src/content/versions/2.1.1.json`)
+- **Archived (`2.0.0`)**: `src/content/docs/2.0.0/` (sidebar in `src/content/versions/2.0.0.json`)
 
-To archive the current docs as a new version, add the version above `2.1.1` in `astro.config.mjs` (`starlightVersions({ versions: [...] })`), update `current.label`, and run `bun run dev`.
+To archive the current docs as a new version, add the version above `2.0.0` in `astro.config.mjs` (`starlightVersions({ versions: [...] })`), update `current.label`, and run `bun run dev`.

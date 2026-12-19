@@ -47,7 +47,6 @@ Add actions in each branch to build the ACK content and send it through the requ
 
 Here, `deliver-message` is the ID of the action whose failure the branch handles. Configure the ACK content and destination explicitly, and test both success and failure paths. Failure branches do not replace [retry handling](/integrations/retry/) for transient errors.
 
-The [ACK guide](/integrations/acknowledgment/) describes the legacy feature.
 
 ## 1. Record the existing behavior
 

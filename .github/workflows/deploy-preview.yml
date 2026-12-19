@@ -24,12 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PREVIEW_DIR: pr-${{ github.event.number }}
+      PREVIEW_URL: ${{ vars.PREVIEW_BASE_URL }}/pr-${{ github.event.number }}/
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22.x
 
@@ -47,7 +48,7 @@ jobs:
           BASE_PATH: /${{ env.PREVIEW_DIR }}/
 
       - name: Azure login
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -63,11 +64,16 @@ jobs:
             --destination '$web' --destination-path "$PREVIEW_DIR" \
             --source dist --overwrite --only-show-errors --output none
 
+      - name: Publish preview URL to run summary
+        run: |
+          echo "::notice title=Preview deployed::$PREVIEW_URL"
+          echo "### 🚀 Preview: [$PREVIEW_URL]($PREVIEW_URL)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Comment preview URL
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: preview
           message: |
-            🚀 Preview: ${{ vars.PREVIEW_BASE_URL }}/${{ env.PREVIEW_DIR }}/
+            🚀 Preview: ${{ env.PREVIEW_URL }}
 
             Updated for ${{ github.event.pull_request.head.sha }}.

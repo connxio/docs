@@ -183,7 +183,7 @@ const paths = [
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--cyan);
+    color: var(--accent);
   }
 
   .hero h1 {
@@ -196,7 +196,7 @@ const paths = [
   }
 
   .brand-dot {
-    color: var(--cyan);
+    color: var(--accent);
   }
 
   .headline {
@@ -229,28 +229,28 @@ const paths = [
     align-items: center;
     gap: 0.75rem;
     height: 44px;
-    background: var(--cyan);
-    color: var(--ink);
-    border-radius: 10px;
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    border-radius: 8px;
     padding: 0 1.15rem;
     font-size: 0.925rem;
     font-weight: 500;
     text-decoration: none;
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--cyan-bright) 40%, transparent) inset,
-      0 8px 30px -10px color-mix(in srgb, var(--cyan) 55%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--accent-fill-hover) 40%, transparent) inset,
+      0 8px 30px -10px color-mix(in srgb, var(--accent-fill) 55%, transparent);
     transition: background-color 150ms ease;
   }
 
   .primary:hover {
-    background: var(--cyan-bright);
+    background: var(--accent-fill-hover);
   }
 
   .text-link {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--cyan);
+    color: var(--accent);
     font-weight: 500;
     font-size: 0.925rem;
     text-decoration: none;
@@ -258,7 +258,7 @@ const paths = [
   }
 
   .text-link:hover {
-    color: var(--cyan-bright);
+    color: var(--accent-bright);
   }
 
   .arrow {
@@ -272,7 +272,7 @@ const paths = [
   }
 
   .docs-home a:focus-visible {
-    outline: 2px solid var(--cyan);
+    outline: 2px solid var(--accent);
     outline-offset: 4px;
   }
 
@@ -320,7 +320,7 @@ const paths = [
   }
 
   .node:hover {
-    border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
     background: var(--raised);
   }
 
@@ -354,7 +354,7 @@ const paths = [
   }
 
   .node:hover .arrow {
-    color: var(--cyan);
+    color: var(--accent);
   }
 
   .connector {
@@ -433,9 +433,9 @@ const paths = [
   .migration {
     margin-top: 2.75rem;
     padding: 1.6rem 1.75rem;
-    background: color-mix(in srgb, var(--cyan) 7%, transparent);
-    border: 1px solid color-mix(in srgb, var(--cyan) 28%, transparent);
-    border-inline-start: 3px solid var(--cyan);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    border-inline-start: 3px solid var(--accent);
     border-radius: 12px;
   }
 
@@ -462,7 +462,7 @@ const paths = [
   }
 
   .legacy-link:hover {
-    color: var(--cyan);
+    color: var(--accent);
   }
 
   .api-reference {

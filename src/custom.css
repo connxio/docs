@@ -1,23 +1,27 @@
 /* Load Geist + Geist Mono (matching ondocs.vercel.app) */
 @import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Geist:wght@400..700&display=swap");
 
-/* ondocs design system — Dark mode (default) */
+/* Connxio Portal palette — Dark mode (default) */
 :root {
-  --ink: #0d0f12;
-  --ink-raised: #14181d;
-  --raised: #181c22;
-  --border: #262b33;
-  --border-strong: #353c47;
-  --fg: #f5f7fa;
-  --fg-soft: #dfe6ee;
-  --muted: #9aa6b4;
-  --subtle: #7c8796;
-  --cyan: #22d3ee;
-  --cyan-bright: #67e8f9;
-  --magenta: #f0468a;
-  --amber: #fbbf24;
-  --code: #101317;
-  --code-fg: #e8eaed;
+  --ink: #0a0b0d;
+  --ink-raised: #111215;
+  --raised: #1a1b1f;
+  --nav-active: #1a1b1f;
+  --border: #222429;
+  --border-strong: #2e3036;
+  --fg: #ffffff;
+  --fg-soft: #e4e8ec;
+  --muted: #adb5bd;
+  --subtle: #868e96;
+  --accent: #a4da97;
+  --accent-bright: #c3e7ba;
+  --accent-fill: #a4da97;
+  --accent-fill-hover: #c3e7ba;
+  --on-accent: #343a40;
+  --danger: #ff8c89;
+  --warning: #ffb157;
+  --code: #070809;
+  --code-fg: #e4e8ec;
 
   --sl-font: "Geist", system-ui, -apple-system, sans-serif;
   --sl-font-mono:
@@ -32,13 +36,13 @@
   --sl-color-bg-inline-code: var(--raised);
 
   --sl-color-text: var(--fg-soft);
-  --sl-color-text-accent: var(--cyan);
-  --sl-color-text-invert: var(--ink);
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--on-accent);
 
-  --sl-color-accent-low: color-mix(in srgb, var(--cyan) 14%, var(--ink));
-  --sl-color-accent: var(--cyan);
-  --sl-color-accent-high: var(--cyan-bright);
-  --sl-color-bg-accent: var(--cyan);
+  --sl-color-accent-low: color-mix(in srgb, var(--accent) 14%, var(--ink));
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: var(--accent-bright);
+  --sl-color-bg-accent: var(--accent-fill);
 
   --sl-color-gray-1: var(--fg);
   --sl-color-gray-2: var(--muted);
@@ -53,9 +57,9 @@
   --sl-color-hairline-shade: var(--border);
 
   /* Semantic tokens (used by badges & VersionNotice) */
-  --sl-color-orange-low: color-mix(in srgb, var(--amber) 8%, var(--ink));
-  --sl-color-orange: color-mix(in srgb, var(--amber) 45%, transparent);
-  --sl-color-orange-high: var(--amber);
+  --sl-color-orange-low: color-mix(in srgb, var(--warning) 8%, var(--ink));
+  --sl-color-orange: color-mix(in srgb, var(--warning) 45%, transparent);
+  --sl-color-orange-high: var(--warning);
 
   --sl-nav-height: 3.5rem;
   --sl-search-corners: 8px;
@@ -64,23 +68,28 @@
   --sl-content-width: 48rem;
 }
 
-/* Light mode (matching ondocs.vercel.app) */
+/* Light mode (Connxio Portal palette) */
 :root[data-theme="light"] {
-  --ink: #ffffff;
-  --ink-raised: #f6f7f9;
-  --raised: #eef0f3;
-  --border: #e2e5ea;
-  --border-strong: #cdd2d9;
-  --fg: #0d0f12;
-  --fg-soft: #1f2937;
-  --muted: #4b5563;
-  --subtle: #5f6875;
-  --cyan: #0e7490;
-  --cyan-bright: #155e75;
-  --magenta: #be185d;
-  --amber: #b45309;
-  --code: #f6f7f9;
-  --code-fg: #0d0f12;
+  --ink: #fff8f7;
+  --ink-raised: #fdfdfc;
+  --raised: #efeeec;
+  --nav-active: #f1ede7;
+  --border: #e1e1e1;
+  --border-strong: #d8d8d8;
+  --fg: #000000;
+  --fg-soft: #343a40;
+  --muted: #495057;
+  --subtle: #6a6e72;
+  /* Portal gold, darkened so it stays readable as text */
+  --accent: #8a5d14;
+  --accent-bright: #573d0d;
+  --accent-fill: #ce8e2e;
+  --accent-fill-hover: #b97f27;
+  --on-accent: #ffffff;
+  --danger: #c4222b;
+  --warning: #a14f00;
+  --code: #ffffff;
+  --code-fg: #000000;
 
   --sl-color-white: var(--fg);
   --sl-color-black: var(--ink);
@@ -91,13 +100,13 @@
   --sl-color-bg-inline-code: var(--raised);
 
   --sl-color-text: var(--fg-soft);
-  --sl-color-text-accent: var(--cyan);
-  --sl-color-text-invert: #ffffff;
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--on-accent);
 
-  --sl-color-accent-low: color-mix(in srgb, var(--cyan) 10%, var(--ink));
-  --sl-color-accent: var(--cyan);
-  --sl-color-accent-high: var(--cyan-bright);
-  --sl-color-bg-accent: var(--cyan);
+  --sl-color-accent-low: color-mix(in srgb, var(--accent) 10%, var(--ink));
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: var(--accent-bright);
+  --sl-color-bg-accent: var(--accent-fill);
 
   --sl-color-gray-1: var(--fg);
   --sl-color-gray-2: var(--muted);
@@ -111,9 +120,9 @@
   --sl-color-hairline-light: var(--border);
   --sl-color-hairline-shade: var(--border);
 
-  --sl-color-orange-low: color-mix(in srgb, var(--amber) 7%, var(--ink));
-  --sl-color-orange: color-mix(in srgb, var(--amber) 35%, transparent);
-  --sl-color-orange-high: var(--amber);
+  --sl-color-orange-low: color-mix(in srgb, var(--warning) 7%, var(--ink));
+  --sl-color-orange: color-mix(in srgb, var(--warning) 35%, transparent);
+  --sl-color-orange-high: var(--warning);
 }
 
 body {
@@ -122,7 +131,7 @@ body {
   line-height: 1.65;
 }
 
-/* Subtle top cyan ambient glow behind main frame (matching ondocs .shell:before) */
+/* Subtle top accent ambient glow behind main frame (matching ondocs .shell:before) */
 .main-frame {
   position: relative;
 }
@@ -132,7 +141,7 @@ body {
   content: "";
   background: radial-gradient(
     900px 420px at 80% -10%,
-    color-mix(in srgb, var(--cyan) 6%, transparent),
+    color-mix(in srgb, var(--accent) 6%, transparent),
     transparent 65%
   );
   height: 480px;
@@ -169,7 +178,7 @@ site-search button[data-open-modal] {
 }
 site-search button[data-open-modal]:hover {
   color: var(--fg);
-  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 site-search button[data-open-modal] > kbd {
   font-family: var(--sl-font-mono);
@@ -264,7 +273,7 @@ site-search button[data-open-modal] > kbd {
   starlight-toc nav ul a[aria-current="true"] {
     color: var(--fg) !important;
     background: transparent !important;
-    border-left-color: var(--cyan) !important;
+    border-left-color: var(--accent) !important;
     font-weight: 500;
   }
 }
@@ -304,15 +313,15 @@ h4 {
   font-weight: 600;
 }
 
-/* Links (cyan accent, matching ondocs) */
+/* Links (portal accent, matching ondocs) */
 .sl-markdown-content a:not(.not-content, :where(.not-content *)) {
-  color: var(--cyan);
-  text-decoration-color: color-mix(in srgb, var(--cyan) 40%, transparent);
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   text-underline-offset: 3px;
 }
 .sl-markdown-content a:not(.not-content, :where(.not-content *)):hover {
-  color: var(--cyan-bright);
-  text-decoration-color: var(--cyan-bright);
+  color: var(--accent-bright);
+  text-decoration-color: var(--accent-bright);
 }
 .sl-markdown-content a:has(> code) {
   text-decoration: none;
@@ -387,16 +396,16 @@ a > code {
   color: var(--fg-soft);
 }
 .starlight-aside--note {
-  --callout: var(--cyan);
+  --callout: var(--accent);
 }
 .starlight-aside--tip {
-  --callout: var(--cyan);
+  --callout: var(--accent);
 }
 .starlight-aside--caution {
-  --callout: var(--amber);
+  --callout: var(--warning);
 }
 .starlight-aside--danger {
-  --callout: var(--magenta);
+  --callout: var(--danger);
 }
 .starlight-aside__title {
   color: var(--callout) !important;
@@ -413,7 +422,7 @@ a > code {
   border-inline-start-width: 3px;
 }
 
-/* Tabs (ondocs bordered container + cyan underline active tab) */
+/* Tabs (ondocs bordered container + accent underline active tab) */
 starlight-tabs {
   display: block;
   border: 1px solid var(--border);
@@ -442,7 +451,7 @@ starlight-tabs [role="tab"]:hover {
 }
 starlight-tabs [role="tab"][aria-selected="true"] {
   color: var(--fg) !important;
-  box-shadow: inset 0 -2px 0 var(--cyan);
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 starlight-tabs > [role="tabpanel"] {
   padding: 1.25rem;
@@ -478,7 +487,7 @@ starlight-tabs > [role="tabpanel"] > .expressive-code:only-child figure.frame {
   border-bottom-color: var(--border-strong);
 }
 
-/* Cards & Pagination (ondocs 10-12px radius + cyan hover border) */
+/* Cards & Pagination (ondocs 10-12px radius + accent hover border) */
 .card,
 .sl-link-card {
   background: var(--ink-raised);
@@ -490,7 +499,7 @@ starlight-tabs > [role="tabpanel"] > .expressive-code:only-child figure.frame {
     background-color 150ms ease;
 }
 .sl-link-card:hover {
-  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--ink-raised);
 }
 .pagination-links a {
@@ -501,7 +510,7 @@ starlight-tabs > [role="tabpanel"] > .expressive-code:only-child figure.frame {
   transition: border-color 150ms ease;
 }
 .pagination-links a:hover {
-  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--ink-raised);
 }
 
@@ -581,7 +590,7 @@ mobile-starlight-toc summary {
 .sl-markdown-content .cx-collapsible-toggle:hover,
 .sl-markdown-content .cx-collapsible-toggle:focus-visible {
   color: var(--fg);
-  border-color: color-mix(in srgb, var(--cyan) 45%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--raised);
 }
 .sl-markdown-content .cx-collapsible-chevron {
@@ -594,4 +603,15 @@ mobile-starlight-toc summary {
   .cx-collapsible-toggle[aria-expanded="true"]
   .cx-collapsible-chevron {
   transform: rotate(180deg);
+}
+
+/* Main buttons in dark mode: tinted outline, same mix as the portal's btn-primary */
+:root:not([data-theme="light"]) :is(.primary, .download-btn) {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  color: var(--accent);
+  box-shadow: none;
+}
+:root:not([data-theme="light"]) :is(.primary, .download-btn):hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
 }

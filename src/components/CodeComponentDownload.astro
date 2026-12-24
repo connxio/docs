@@ -34,19 +34,19 @@ const url = withBase(`/downloads/code-components/${version}/${project}.zip`);
     gap: 0.5rem;
     height: 40px;
     padding: 0 1rem;
-    border-radius: 10px;
-    background: var(--cyan);
+    border-radius: 8px;
+    background: var(--accent);
     color: var(--ink);
     font-size: 0.875rem;
     font-weight: 500;
     text-decoration: none;
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--cyan-bright) 40%, transparent) inset,
-      0 8px 30px -10px color-mix(in srgb, var(--cyan) 55%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--accent-bright) 40%, transparent) inset,
+      0 8px 30px -10px color-mix(in srgb, var(--accent) 55%, transparent);
     transition: background-color 150ms ease;
   }
 
   .download-btn:hover {
-    background: var(--cyan-bright);
+    background: var(--accent-bright);
   }
 </style>

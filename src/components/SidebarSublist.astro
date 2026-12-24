@@ -195,8 +195,7 @@ function resolveGroupHeader(entry: Extract<SidebarEntry, { type: "group" }>): {
 
     summary.is-current-group,
     summary.is-current-group:hover {
-      background-color: var(--raised);
-      box-shadow: inset 2px 0 0 var(--cyan);
+      background-color: var(--nav-active);
     }
 
     summary.is-current-group .large {
@@ -254,8 +253,7 @@ function resolveGroupHeader(entry: Extract<SidebarEntry, { type: "group" }>): {
     a[aria-current="page"]:not(.group-link):focus {
       font-weight: 500;
       color: var(--fg);
-      background-color: var(--raised);
-      box-shadow: inset 2px 0 0 var(--cyan);
+      background-color: var(--nav-active);
     }
 
     a > *:not(:last-child),

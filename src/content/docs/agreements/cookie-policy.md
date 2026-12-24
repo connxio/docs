@@ -2,9 +2,9 @@
 title: "Cookie Policy"
 ---
 
-**Last updated: 24 September 2026**
+**Last updated: 24 December 2026**
 
-This policy explains how the Connxio customer portal uses cookies and other browser storage to support sign-in, coordinate open tabs and remember your preferences. It applies to the customer portal, including customer-specific portal addresses.
+This policy explains how the Connxio customer portal uses cookies and other browser storage to support sign-in, coordinate open tabs, remember your preferences and, with your consent, analyse how the portal is used. It applies to the customer portal, including customer-specific portal addresses.
 
 ## What are cookies and browser storage?
 
@@ -40,6 +40,15 @@ These cookies support authentication and security, rather than advertising or po
 
 Sign-in may also involve your organization's identity provider, which may set separate cookies on its own domain. Those cookies depend on the provider and its configuration.
 
+## Analytics cookies
+
+The portal uses Microsoft Azure Application Insights to understand how features are used, find errors and improve the portal. These cookies are optional and are only set if you accept usage analytics. They are set on the portal domain you visit, with the path `/`.
+
+| Cookie name | Set by | Purpose | Lifetime |
+| --- | --- | --- | --- |
+| `ai_user` | Application Insights library in the portal | Stores a randomly generated identifier that recognizes the same browser across visits. | 1 year. Removed if you withdraw consent. |
+| `ai_session` | Application Insights library in the portal | Stores a session identifier and timestamps, used to group activity into visits. | 30 minutes of inactivity, and at most 24 hours per session. Removed if you withdraw consent. |
+
 ## Other browser storage
 
 The portal uses browser storage for the following purposes:
@@ -47,15 +56,30 @@ The portal uses browser storage for the following purposes:
 | Storage | Purpose | Lifetime |
 | --- | --- | --- |
 | Session storage | Holds the current user, company and subscription context for the tab. The portal can copy this context from another open portal tab. Auth0 also temporarily stores information needed to complete a sign-in attempt. | Normally until the tab closes; Auth0 removes its temporary transaction information when it processes the sign-in callback. |
+| Session storage (`AI_buffer` and `AI_sentBuffer` keys) | Only with analytics consent: temporarily holds usage data that Application Insights is waiting to send or is sending. | Entries are removed once sent; otherwise normally until the tab closes. |
 | Local storage | Remembers preferences such as theme, active subscription, list views, filters, sorting and navigation or editor display settings. | No fixed expiry; retained until overwritten or removed by the portal, you or your browser. |
 
-## Analytics and advertising
+## Usage analytics
 
-The current portal application does not configure browser analytics or advertising cookies. Its cookie settings dialog currently shows essential cookies only. Server-side operational logging is separate from browser cookies.
+Usage analytics is off until you accept it. If you do, the portal collects:
+
+- the pages you visit;
+- the features you use, such as creating, updating or triggering an integration, or starting a test run;
+- errors that occur in the portal;
+- the requests the portal makes to its services, including the address requested, how long it took and whether it succeeded; and
+- technical information about the visit, such as your browser and operating system, and the portal version.
+
+This data is linked to your user account identifier. It also includes the company (ID and name) and subscription you are working in, and whether you are a Connxio super user. It is therefore not anonymous. It is sent to Azure Application Insights, a Microsoft service, and is not used for advertising.
+
+Activity from the current visit that takes place before you have made a choice may be held in the browser's memory. It is sent only if you accept, and discarded if you decline.
+
+The portal does not use advertising cookies. Server-side operational logging is separate from browser cookies and is not controlled by your analytics choice.
 
 ## Your choices
 
-The authentication and tab-coordination cookies described above support the operation of the portal. Strictly necessary cookies do not require consent. Simply continuing to use a website does not constitute consent to optional cookies; see [Datatilsynet's guidance on cookies and similar technologies](https://www.datatilsynet.no/personvern-pa-ulike-omrader/internett-og-apper/bruk-av-informasjonskapsler-og-andre-sporingsteknologier/).
+The authentication and tab-coordination cookies described above support the operation of the portal. Strictly necessary cookies do not require consent. Analytics cookies and usage analytics require your consent. Simply continuing to use a website does not constitute consent to optional cookies; see [Datatilsynet's guidance on cookies and similar technologies](https://www.datatilsynet.no/personvern-pa-ulike-omrader/internett-og-apper/bruk-av-informasjonskapsler-og-andre-sporingsteknologier/).
+
+When you first use the portal, you can choose **Accept analytics** or **Essential only**. The portal works either way. You can change your choice at any time by selecting **Manage cookies** in the profile menu. If you withdraw consent, the portal stops collecting usage analytics and removes the `ai_user` and `ai_session` cookies. Your choice is saved with your user account, so it also applies when you sign in from another browser or device.
 
 You can inspect, block or delete cookies and other site data through your browser settings. Blocking authentication cookies may prevent sign-in or session restoration. Removing browser storage resets saved preferences and may require you to select your company or subscription again. Clearing portal site data does not necessarily clear cookies held on a separate sign-in domain.
 

@@ -143,27 +143,27 @@ function renderDescription(node: any): string {
     align-items: baseline;
     gap: 0.4rem;
     max-width: 100%;
-    color: var(--cyan);
+    color: var(--accent);
   }
 
   .page-link code {
     min-width: 0;
     color: inherit;
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--cyan) 40%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
     text-underline-offset: 0.2em;
   }
 
   .name a.page-link:hover code,
   .name a.page-link:focus-visible code {
-    color: var(--cyan-bright);
-    text-decoration-color: var(--cyan-bright);
+    color: var(--accent-bright);
+    text-decoration-color: var(--accent-bright);
   }
 
   .link-arrow {
     flex-shrink: 0;
     font-size: 0.875rem;
-    color: var(--cyan);
+    color: var(--accent);
   }
 
   .name code {
@@ -182,15 +182,15 @@ function renderDescription(node: any): string {
   }
 
   .description-body :global(a) {
-    color: var(--cyan);
+    color: var(--accent);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--cyan) 40%, transparent);
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
     text-underline-offset: 3px;
   }
 
   .description-body :global(a:hover) {
-    color: var(--cyan-bright);
-    text-decoration-color: var(--cyan-bright);
+    color: var(--accent-bright);
+    text-decoration-color: var(--accent-bright);
   }
 
   .description-body :global(code) {

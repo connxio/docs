@@ -115,33 +115,20 @@ import { withBase } from "../../lib/withBase";
               --scalar-font: "Geist", system-ui, sans-serif;
               --scalar-font-code: "Geist Mono", ui-monospace, monospace;
             }
-            .dark-mode {
-              --scalar-background-1: #0d0f12;
-              --scalar-background-2: #14181d;
-              --scalar-background-3: #181c22;
-              --scalar-border-color: #262b33;
-              --scalar-sidebar-background-1: #0d0f12;
-              --scalar-sidebar-border-color: #262b33;
-              --scalar-sidebar-item-hover-background: #14181d;
-              --scalar-sidebar-item-active-background: #181c22;
-              --scalar-color-1: #f5f7fa;
-              --scalar-color-2: #dfe6ee;
-              --scalar-color-3: #9aa6b4;
-              --scalar-color-accent: #22d3ee;
-            }
+            .dark-mode,
             .light-mode {
-              --scalar-background-1: #ffffff;
-              --scalar-background-2: #f6f7f9;
-              --scalar-background-3: #eef0f3;
-              --scalar-border-color: #e2e5ea;
-              --scalar-sidebar-background-1: #ffffff;
-              --scalar-sidebar-border-color: #e2e5ea;
-              --scalar-sidebar-item-hover-background: #f6f7f9;
-              --scalar-sidebar-item-active-background: #eef0f3;
-              --scalar-color-1: #0d0f12;
-              --scalar-color-2: #1f2937;
-              --scalar-color-3: #4b5563;
-              --scalar-color-accent: #0e7490;
+              --scalar-background-1: var(--ink);
+              --scalar-background-2: var(--ink-raised);
+              --scalar-background-3: var(--raised);
+              --scalar-border-color: var(--border);
+              --scalar-sidebar-background-1: var(--ink);
+              --scalar-sidebar-border-color: var(--border);
+              --scalar-sidebar-item-hover-background: var(--raised);
+              --scalar-sidebar-item-active-background: var(--nav-active);
+              --scalar-color-1: var(--fg);
+              --scalar-color-2: var(--fg-soft);
+              --scalar-color-3: var(--muted);
+              --scalar-color-accent: var(--accent);
             }
           `,
         }}

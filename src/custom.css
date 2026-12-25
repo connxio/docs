@@ -190,27 +190,6 @@ site-search button[data-open-modal] > kbd {
   padding-inline: 5px;
 }
 
-/* Centered max-width layout (matching ondocs 1320px container) */
-@media (min-width: 50rem) {
-  :root {
-    --cx-container-width: 82.5rem;
-    --cx-page-gutter: max(0px, (100vw - var(--cx-container-width)) / 2);
-  }
-
-  header.header {
-    padding-inline: calc(var(--sl-nav-pad-x) + var(--cx-page-gutter));
-  }
-
-  .sidebar-pane {
-    inset-inline-start: var(--cx-page-gutter);
-  }
-
-  .main-frame {
-    padding-inline-start: calc(var(--sl-content-inline-start, 0px) + var(--cx-page-gutter));
-    padding-inline-end: var(--cx-page-gutter);
-  }
-}
-
 /* Desktop layout & Table of Contents (ondocs left-bordered TOC) */
 @media (min-width: 72rem) {
   :root {
@@ -223,7 +202,6 @@ site-search button[data-open-modal] > kbd {
   }
 
   .right-sidebar {
-    inset-inline-end: var(--cx-page-gutter);
     width: var(--sl-toc-width);
     border-inline-start: none;
   }

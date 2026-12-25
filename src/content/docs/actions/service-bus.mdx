@@ -1,0 +1,236 @@
+---
+title: "Azure Service Bus"
+action_group: "Event"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure Service Bus action sends messages to a queue or topic. Send the payload directly or store it in Azure Blob Storage and send a reference through Service Bus.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-service-bus # required connection-string configuration
+Service Bus type: Topic # Topic or Queue; default: Topic
+Topic name: orders-topic # required (shown as Queue name when Queue is selected)
+
+# Service bus settings
+Use pure message sending: true # default: true
+Keep message properties: false # default: false
+Message contract: SasUri Only # SasUri Only or Default (used when pure sending is false)
+Message label: OrderCreated # optional
+New interchange ID: false # default: false
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: ServiceBus
+properties:
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration id
+  type: Topic # Topic or Queue; default: Topic
+  topicName: "orders-topic" # required topic or queue name
+  usePureMessageSending: true # default: true
+  keepServiceBusMessageProperties: false # default: false
+  contract: SasUriOnly # SasUriOnly or Default (used when usePureMessageSending is false)
+  label: "OrderCreated" # optional Service Bus message subject/label
+  forceNewInterchange: false # default: false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "ServiceBus",
+  "properties": {
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "type": "Topic",
+    "topicName": "orders-topic",
+    "usePureMessageSending": true,
+    "keepServiceBusMessageProperties": false,
+    "contract": "SasUriOnly",
+    "label": "OrderCreated",
+    "forceNewInterchange": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) containing the connection properties for your Service Bus namespace. Use **+** in the portal to create a configuration. The connection string must not contain `EntityPath`; specify the topic or queue name below.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Service Bus type`
+
+Select the destination entity kind for outgoing messages.
+
+- **Field:** `properties.type`
+- **Type:** `"Topic"` | `"Queue"` *(required)*
+- **Default:** `"Topic"`
+- **Example:** `type: "Topic"`
+
+Values:
+
+- `Topic` (`"Topic"`): Sends messages to a Service Bus topic.
+- `Queue` (`"Queue"`): Sends messages to a Service Bus queue.
+
+### `Topic name`
+
+The topic to send messages to when `Service Bus type` is `Topic`. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.topicName`
+- **Type:** `string` *(required when `type` is `"Topic"`)*
+- **Example:** `topicName: "orders-topic"`
+
+### `Queue name`
+
+The queue to send messages to when `Service Bus type` is `Queue`. Stored in `properties.topicName` in YAML and JSON configurations. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.topicName`
+- **Type:** `string` *(required when `type` is `"Queue"`)*
+- **Example:** `topicName: "orders-queue"`
+
+## Service bus settings
+
+### `Use pure message sending`
+
+Enable to send the payload directly in the Service Bus message. When disabled, Connxio stores the payload in Blob Storage and sends a reference to it. See [Pure message sending](#pure-message-sending) and [Uploading to Azure Blob Storage](#uploading-to-azure-blob-storage) for details.
+
+- **Field:** `properties.usePureMessageSending`
+- **Type:** `boolean`
+- **Default:** `true`
+- **Example:** `usePureMessageSending: true`
+
+### `Keep message properties` (`keepServiceBusMessageProperties`)
+
+Enable when the outgoing content is a serialized `ConnxioServiceBusMessage` containing the body and Service Bus properties to send. See [Keep message properties](#keep-message-properties) for details.
+
+- **Field:** `properties.keepServiceBusMessageProperties`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `keepServiceBusMessageProperties: false`
+
+### `Message contract`
+
+The structure of the Blob Storage reference sent when `Use pure message sending` and `Keep message properties` are disabled. See [Uploading to Azure Blob Storage](#uploading-to-azure-blob-storage) for the JSON structure.
+
+- **Field:** `properties.contract`
+- **Type:** `"SasUriOnly"` | `"Default"` *(optional)*
+- **Default:** `"SasUriOnly"`
+- **Example:** `contract: "SasUriOnly"`
+
+Values:
+
+- `SasUri Only` (`"SasUriOnly"`): Sends a plain-text Blob Storage SAS URI.
+- `Default` (`"Default"`): Sends a JSON object containing `SasUri`, `FileName`, and `InterchangeId`.
+
+### `Message label`
+
+The label (subject) added to the outgoing Service Bus message. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.label`
+- **Type:** `string` *(optional)*
+- **Example:** `label: "OrderCreated"`
+
+### `New interchange ID`
+
+Enable to remove the interchange ID from the action-specific metadata so that a new ID is generated when the message re-enters Connxio.
+
+- **Field:** `properties.forceNewInterchange`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `forceNewInterchange: false`
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Message handling
+
+Configure the action to match the message format expected by the receiver.
+
+### Uploading to Azure Blob Storage
+
+With **Use pure message sending** disabled, Connxio stores the payload in Blob Storage and sends its URI through Service Bus. This lets you send references to payloads that are too large to include directly in a Service Bus message.
+
+Choose the **Message contract** to control the reference format:
+
+- **SasUri Only** sends the URI as plain text. The interchange ID is included in the Service Bus message's `InterchangeId` user property.
+- The **JSON structure** includes the URI, file name, and interchange ID in the message body:
+
+```json
+{
+  "SasUri": "the URI to the file",
+  "FileName": "the file name",
+  "InterchangeId": "the interchange ID for the message"
+}
+```
+
+### Pure message sending
+
+Enable **Use pure message sending** to include the payload directly in the Service Bus message. Blob Storage is not needed for this format. The payload must fit within the receiving Service Bus entity's message size limit.
+
+### Keep message properties
+
+Enable **Keep message properties** to send content represented by a `ConnxioServiceBusMessage`. This class is available in the [Connxio.Transformation](https://www.nuget.org/packages/Connxio.Transformation/) NuGet package.
+
+```csharp
+public class ConnxioServiceBusMessage
+{
+    public string BodyContent { get; set; }
+    public string MessageId { get; set; }
+    public string PartitionKey { get; set; }
+    public string TransactionPartitionKey { get; set; }
+    public string SessionId { get; set; }
+    public string ReplyToSessionId { get; set; }
+    public TimeSpan TimeToLive { get; set; }
+    public string CorrelationId { get; set; }
+    public string Subject { get; set; }
+    public string To { get; set; }
+    public string ContentType { get; set; }
+    public string ReplyTo { get; set; }
+    public DateTime ScheduledEnqueueTime { get; set; }
+    public Dictionary<string, string> ApplicationProperties { get; set; }
+    public string LockToken { get; set; }
+    public int DeliveryCount { get; set; }
+    public DateTime LockedUntil { get; set; }
+    public int SequenceNumber { get; set; }
+    public string DeadLetterSource { get; set; }
+    public int EnqueuedSequenceNumber { get; set; }
+    public DateTime EnqueuedTime { get; set; }
+    public DateTime ExpiresAt { get; set; }
+    public string DeadLetterReason { get; set; }
+    public string DeadLetterErrorDescription { get; set; }
+    public int State { get; set; }
+}
+```
+
+If a [Service Bus trigger](/triggers/service-bus/#keep-message-properties) keeps message properties, its content already contains this structure. A code component can deserialize it to update the body or properties:
+
+```csharp
+ConnxioServiceBusMessage message = JsonConvert.DeserializeObject<ConnxioServiceBusMessage>(transformationContext.Content);
+```
+
+After making changes, serialize the object back into `transformationContext.Content`. The Service Bus action uses the supplied body and outgoing message properties when sending.
+
+You can also create and serialize a `ConnxioServiceBusMessage` from other content without using a Service Bus trigger.
+
+## Retry
+
+See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.

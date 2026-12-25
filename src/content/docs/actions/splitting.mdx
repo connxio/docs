@@ -1,0 +1,197 @@
+---
+title: "Splitting"
+action_group: "Transform"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Splitting action breaks one message into multiple smaller messages using a splitting code component or JavaScript written directly in the Connxio portal. Each output is processed independently as a new message. To build a splitting component, see the [Split example](/integrations/code-components/#split-component) in Code components.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Mode: Script # Script (default) or Code component
+Script: | # required when Mode is Script
+  const execute = (event) => {
+    const { list } = JSON.parse(event.content);
+    return list.map((item) => ({ content: JSON.stringify(item), metadata: event.metadata }));
+  };
+# Code component mode:
+Code component: MySplitter - 1.0.0 # required when Mode is Code component and Use external code component is false
+Show global: false # optional; include global Connxio components in picker
+Use external code component: false # default: false
+External component URI: https://example.com/MyCodeComponent.dll # required when Use external code component is true
+Use zip mapping: false # default: false
+DLL filename with extension: MyCodeComponent.dll # required when Use zip mapping is true
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Splitting
+properties:
+  useScript: true # true = Script, false = Code component
+  inlineScriptProperties: # required when useScript is true
+    script: |
+      const execute = (event) => {
+        const { list } = JSON.parse(event.content);
+        return list.map((item) => ({ content: JSON.stringify(item), metadata: event.metadata }));
+      };
+  splittingComponentId: null # uploaded component ID (when useScript is false)
+  splittingComponentVersion: null # uploaded component version (when useScript is false)
+  inboundMessageSplittingSasUri: null # required when useScript is false: SAS URI or external HTTP GET URI
+  isGlobal: null # optional: true when using a global component
+  useZipMapping: false # default: false
+  dllFileNameWithExtension: null # required when useZipMapping is true
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Splitting",
+  "properties": {
+    "useScript": true,
+    "inlineScriptProperties": {
+      "script": "const execute = (event) => {\n  const { list } = JSON.parse(event.content);\n  return list.map((item) => ({ content: JSON.stringify(item), metadata: event.metadata }));\n};"
+    },
+    "useZipMapping": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Splitting type
+
+You can select **[Code component](#code-component-settings)** to use an uploaded or externally hosted splitting component, or **[Script](#script-settings)** to write JavaScript directly in the portal.
+
+### `Mode`
+
+Selects whether messages are split by an inline JavaScript handler or a C# splitting component.
+
+- **Field:** `properties.useScript`
+- **Type:** `boolean`
+- **Default:** `true` (`Script` for new actions in the portal; `false` when omitted on existing configurations)
+- **Example:** `useScript: true`
+
+Values:
+
+- `Script` (`true`): Splits messages using `properties.inlineScriptProperties.script`.
+- `Code component` (`false`): Splits messages using the configured splitting component (`properties.inboundMessageSplittingSasUri`).
+
+## Code component settings
+
+The following settings apply when **Code component** (`useScript: false`) is selected.
+
+### `Code component`
+
+Required when `Use external code component` is disabled. Select the uploaded splitting component and version to run, or use **+** to upload a new component. Toggle **Show global** in the portal to include shared global components (`properties.isGlobal: true`). See [Uploading your component](/integrations/code-components/#uploading-your-component) for details.
+
+- **Field:** `properties.splittingComponentId`, `properties.splittingComponentVersion`, `properties.inboundMessageSplittingSasUri`, `properties.isGlobal`
+- **Type:** `string` (`isGlobal`: `boolean`) *(required when `useScript` is `false` and `Use external code component` is disabled)*
+- **Example:** `splittingComponentId: "c1a2b3d4-e5f6-7890-abcd-ef1234567890"`, `splittingComponentVersion: "1.0.0"`
+
+### `Use external code component`
+
+Enable in the portal to load a component from an external URI instead of selecting an uploaded component. When enabled, `properties.splittingComponentId` and `properties.splittingComponentVersion` are omitted and `properties.inboundMessageSplittingSasUri` stores the external URI.
+
+- **Field:** `properties.inboundMessageSplittingSasUri` (without `properties.splittingComponentId`)
+- **Type:** `boolean` *(portal toggle)*
+- **Default:** `false`
+
+## External code components
+
+Enable **Use external code component** to provide an external URI. The DLL or ZIP must be available through an HTTP GET endpoint.
+
+### `External component URI`
+
+Required when `Use external code component` is enabled. The HTTP GET URI of the DLL or ZIP to load. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.inboundMessageSplittingSasUri`
+- **Type:** `string` *(required when `useScript` is `false`)*
+- **Example:** `inboundMessageSplittingSasUri: "https://example.com/MyCodeComponent.dll"`
+
+## ZIP components
+
+ZIP components can be selected from uploaded code components or loaded from an external URI. When the selected code component is a ZIP component, the **DLL filename with extension** field appears automatically.
+
+### `Use zip mapping`
+
+Use ZIP mapping for a component packaged with its dependencies in a ZIP, whether uploaded to Connxio or loaded from an external URI. See [Zipped Code Components](/integrations/code-components/#zipped-code-components) for packaging instructions.
+
+- **Field:** `properties.useZipMapping`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `useZipMapping: true`
+
+### `DLL filename with extension`
+
+Required for ZIP components. The main component DLL inside the ZIP, including the `.dll` extension. Appears automatically when you select an uploaded ZIP component, or when you enable `Use zip mapping` for an external component.
+
+- **Field:** `properties.dllFileNameWithExtension`
+- **Type:** `string` *(required when `useScript` is `false` and `useZipMapping` is `true`)*
+- **Example:** `dllFileNameWithExtension: "MyCodeComponent.dll"`
+
+## Script settings
+
+Select **Script** (`useScript: true`) to split messages without building and uploading a code component.
+
+### `Script`
+
+Required when `Script` is selected. Define an `execute(event)` handler that returns an array of output events, each containing message content and metadata. Use **Expand script editor** to open the larger editor. When saved, Connxio manages `scriptBlobName` and `scriptHash` inside `inlineScriptProperties` automatically.
+
+- **Field:** `properties.inlineScriptProperties.script`
+- **Type:** `string` *(required when `useScript` is `true`)*
+- **Example:** `script: "const execute = (event) => { ... };"`
+
+### Example: split a JSON list
+
+This example creates one output message for each item in the input's `list` array. Each output contains the item as JSON and retains the input message's metadata.
+
+```javascript
+/**
+ * @param {TransformationEvent} event - Message content and metadata.
+ * @returns {TransformationEvent[]} The split messages.
+ */
+const execute = (event) => {
+  const { list } = JSON.parse(event.content);
+  return list.map((item) => ({
+    content: JSON.stringify(item),
+    metadata: event.metadata,
+  }));
+};
+```
+
+For example, this input produces two messages, with contents `{"id":"item-1"}` and `{"id":"item-2"}`:
+
+```json
+{
+  "list": [{ "id": "item-1" }, { "id": "item-2" }]
+}
+```
+
+See the [Script action](/actions/script/) for details about the script environment, testing, and dependencies. Splitting scripts return an array of events; the Script action returns a single event.
+
+## Retry
+
+Retry behavior depends on where failure occurs:
+
+1. If a transient error happens before the splitting code runs, the original message is returned to the queue and retried up to 10 times.
+2. If failure happens after splitting code runs, Connxio retries delivery with increasing delay, then schedules the message through the [disaster pipeline](/integrations/retry/).
+
+Retries can delay delivery of split message units. Check your logging provider for warnings; if none appear, contact your representative.
+
+## Limitations
+
+Connxio supports input files up to `100 MB`. There is no limit on the number of output messages. Each split message is treated as an independent message, with its own [logs](/integrations/logging/), [resend events](/interaction/resending-api/), and errors.
+
+:::caution
+Splitting can generate large amounts of traffic. Test your receiving systems thoroughly before sending production-level loads.
+:::

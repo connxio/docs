@@ -1,0 +1,144 @@
+---
+title: "GraphQL"
+trigger_group: "HTTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The GraphQL trigger calls a GraphQL endpoint on a schedule and makes the response content available to subsequent actions. Use it to retrieve data with a query or execute a mutation.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Method: POST # GET, POST, PUT, DELETE, or PATCH
+URL: https://example.com/graphql # required
+Query: "query GetOrders($limit: Int!) { orders(limit: $limit) { id } }" # required
+Variables: '{"limit": 50}' # optional JSON object
+Authorization: my-graphql-security-config # optional security configuration
+Headers: # optional request headers
+  Content-Type: application/json
+Custom timeout (seconds): 60 # 10-180 seconds; default: 60
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: REST
+subAction: GraphQL
+intervalExpression: "*/5 * * * *"
+properties:
+  httpVerb: "POST" # required: GET, POST, PUT, DELETE, or PATCH
+  endpointURL: "https://example.com/graphql" # required
+  body: | # required GraphQL query or mutation
+    query GetOrders($limit: Int!) {
+      orders(limit: $limit) {
+        id
+      }
+    }
+  graphQlVariables: '{"limit": 50}' # optional JSON string
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # optional security configuration id
+  headers:
+    Content-Type: "application/json"
+  customTimeout: 60 # 10-180; default: 60
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "REST",
+  "subAction": "GraphQL",
+  "intervalExpression": "*/5 * * * *",
+  "properties": {
+    "httpVerb": "POST",
+    "endpointURL": "https://example.com/graphql",
+    "body": "query GetOrders($limit: Int!) {\n  orders(limit: $limit) {\n    id\n  }\n}",
+    "graphQlVariables": "{\"limit\": 50}",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "customTimeout": 60
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Request settings
+
+For authentication setup, see [Security configurations](/integrations/security-configurations/).
+
+### `Method`
+
+The HTTP method to use when calling the GraphQL endpoint.
+
+- **Field:** `properties.httpVerb`
+- **Type:** `"GET"` | `"POST"` | `"PUT"` | `"DELETE"` | `"PATCH"` *(required)*
+- **Default:** `"POST"`
+- **Example:** `httpVerb: "POST"`
+
+### `URL`
+
+The GraphQL endpoint to call.
+
+- **Field:** `properties.endpointURL`
+- **Type:** `string` *(required)*
+- **Example:** `endpointURL: "https://example.com/graphql"`
+
+### `Query`
+
+The GraphQL query or mutation to execute.
+
+- **Field:** `properties.body`
+- **Type:** `string` *(required)*
+- **Example:** `body: "query { orders { id } }"`
+
+### `Variables`
+
+The values for variables declared in the GraphQL query or mutation. Open the Variables editor to provide them as a JSON object.
+
+- **Field:** `properties.graphQlVariables`
+- **Type:** `string` *(optional; JSON-encoded object)*
+- **Example:** `graphQlVariables: '{"limit": 50}'`
+
+### `Authorization`
+
+Select the [security configuration](/integrations/security-configurations/) used to authenticate the request, if required by the endpoint. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(optional)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Headers`
+
+Additional request headers required by the endpoint, such as authentication or content type headers.
+
+- **Field:** `properties.headers`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  headers:
+    Content-Type: "application/json"
+  ```
+
+## GraphQL settings
+
+### `Custom timeout (seconds)`
+
+How long to wait for the endpoint to respond before the request times out. The allowed range is `10` to `180` seconds.
+
+- **Field:** `properties.customTimeout`
+- **Type:** `integer`
+- **Default:** `60`
+- **Example:** `customTimeout: 60`
+
+## Schema introspection
+
+If the endpoint supports schema introspection, Connxio can fetch its schema to provide query validation and autocompletion in the editor. The schema status appears beside **Query**.

@@ -1,0 +1,53 @@
+---
+title: "Discard"
+action_group: "Control"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Discard action discards a message without sending it to an external system. Place it where you would otherwise send the message to a receiving system when testing an integration to inspect processing and logs without delivering messages. No connection settings are required.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Name: Discard # required
+Enabled: true # default: true
+Condition: 1 == 1 # optional CxMaL boolean expression
+Output format: json # optional; default: inherited from parent
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Discard
+properties: {}
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Discard",
+  "properties": {}
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+Discard has no action-specific properties (`properties: {}`) beyond [general settings](/actions/general-settings/).
+
+## Logging
+
+Use the integration's logging configuration to inspect how messages are processed during testing. See [Logging](/integrations/logging/) for available log levels and configuration.
+
+## Retry
+
+See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.

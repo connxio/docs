@@ -1,0 +1,166 @@
+---
+title: "FTP and SFTP"
+trigger_group: "FTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The FTP and SFTP triggers retrieve files from a server for subsequent actions. The settings below apply to both FTP and SFTP unless otherwise specified.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Security configuration: my-sftp-security-config # required
+Directory: /my/directory # required
+Processed files directory: /foo/bar # optional; moves files instead of deleting
+File mask restriction: foo_*.txt # optional WinSCP file mask
+Pick limit: 2 # optional max files per run (min 1)
+Concurrent sessions: 1 # 1-20; default: 1
+Use recursive folder handling: false # default: false
+Blacklist: # optional C# regex patterns to exclude paths
+  - "files"
+Wrapper: None # None, Json, or Xml
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: SFTP # SFTP or FTP
+intervalExpression: "*/5 * * * *"
+wrapperType: None # None, Json, or Xml
+properties:
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration id
+  directory: "/my/directory" # required
+  copyMoveFolder: "/foo/bar" # optional
+  fileMask: "foo_*.txt" # optional
+  filePickLimit: 2 # optional; min 1
+  concurrentSftpInstances: 1 # 1-20; default: 1
+  useRecursiveFolderHandling: false # default: false
+  recursiveFolderBlacklist: # optional regex list
+    - "files"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "SFTP",
+  "intervalExpression": "*/5 * * * *",
+  "wrapperType": "None",
+  "properties": {
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "directory": "/my/directory",
+    "copyMoveFolder": "/foo/bar",
+    "fileMask": "foo_*.txt",
+    "filePickLimit": 2,
+    "concurrentSftpInstances": 1,
+    "useRecursiveFolderHandling": false,
+    "recursiveFolderBlacklist": ["files"]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) containing the connection properties for your FTP or SFTP server. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Directory`
+
+The directory to retrieve files from. Files are deleted after pickup unless a **Processed files directory** is configured.
+
+- **Field:** `properties.directory`
+- **Type:** `string` *(required)*
+- **Example:** `directory: "/my/directory"`
+
+## SFTP settings
+
+### `Processed files directory`
+
+The directory to move files to after pickup. When configured, files are moved here instead of being deleted.
+
+- **Field:** `properties.copyMoveFolder`
+- **Type:** `string` *(optional)*
+- **Example:** `copyMoveFolder: "/foo/bar"`
+
+### `File mask restriction`
+
+A search pattern that selects files for pickup. Files that do not match are ignored. Uses [WinSCP file mask syntax](https://winscp.net/eng/docs/file_mask).
+
+- **Field:** `properties.fileMask`
+- **Type:** `string` *(optional)*
+- **Example:** `fileMask: "foo_*.txt"`
+
+### `Pick limit`
+
+The maximum number of files to retrieve per run (minimum `1`). For example, a limit of `2` with a one-minute trigger interval retrieves up to two files per minute. Leave unset for no limit.
+
+- **Field:** `properties.filePickLimit`
+- **Type:** `integer` *(optional)*
+- **Example:** `filePickLimit: 2`
+
+### `Concurrent sessions`
+
+Limits simultaneous pickup sessions on the server (`1`–`20`). When set to `1`, a scheduled pickup waits until the previous session finishes. This does not change the connection count used by Batch Size.
+
+- **Field:** `properties.concurrentSftpInstances`
+- **Type:** `integer` *(required)*
+- **Default:** `1`
+- **Example:** `concurrentSftpInstances: 1`
+
+### `Use recursive folder handling`
+
+When enabled, retrieves files from the configured directory and all its subdirectories. When disabled, retrieves files only from the configured directory.
+
+- **Field:** `properties.useRecursiveFolderHandling`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `useRecursiveFolderHandling: true`
+
+### `Blacklist`
+
+Use **Add blacklist regex** to add C# regular expressions that exclude files from pickup. Each expression is matched against the full file path, in the order entered. For example, `files` excludes paths containing that text. Blacklist filtering runs before the pick limit is applied.
+
+- **Field:** `properties.recursiveFolderBlacklist`
+- **Type:** `string[]` *(optional)*
+- **Example:**
+  ```yaml
+  recursiveFolderBlacklist:
+    - "files"
+  ```
+
+### `Wrapper`
+
+Choose JSON, XML, or None to match the incoming message. A wrapper carries metadata around the message content. See [Wrapper](/interaction/wrappers/) for details.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`
+
+## Retry
+
+If a scheduled pickup fails before the message is retrieved, Connxio retries every 60 seconds until pickup succeeds, even when the configured trigger interval is longer.
+
+After pickup and deletion, Connxio cannot guarantee that a message can be returned to the external server. Failures at this stage use the catastrophic retry handling described in [Retry](/integrations/retry/).
+
+If a catastrophic failure prevents Connxio from reaching its internal failure system, files may be returned to an `Error` directory on the server. You can usually move these files back to the pickup directory. If this happens repeatedly, check your logs or contact support.
+
+## Limitations
+
+FTP and SFTP servers can interrupt connections or reject new connections when traffic exceeds their capacity. Connection limits and server performance vary, so configure the pick limit and concurrent sessions to suit your server.
+
+Connxio provides these settings and retry handling to accommodate servers with limited capacity or unstable connections.

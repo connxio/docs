@@ -1,0 +1,148 @@
+---
+import { withBase } from "../lib/withBase";
+import config from "virtual:starlight/user-config";
+
+import LanguageSelect from "virtual:starlight/components/LanguageSelect";
+import Search from "virtual:starlight/components/Search";
+import SiteTitle from "virtual:starlight/components/SiteTitle";
+import VersionSelect from "starlight-versions/components/VersionSelect.astro";
+import ThemeSwitch from "./ThemeSwitch.astro";
+
+const shouldRenderSearch =
+  config.pagefind || config.components.Search !== "@astrojs/starlight/components/Search.astro";
+---
+
+<div class="header">
+  <div class="left-group sl-flex">
+    <div class="title-wrapper sl-flex">
+      <SiteTitle />
+    </div>
+  </div>
+  <nav class="header-nav sl-hidden md:sl-flex" aria-label="Main">
+    <a class="header-link not-content" href={withBase("/")} aria-current="page">Docs</a>
+    <a class="header-link not-content" href={withBase("/reference/")}>REST API</a>
+  </nav>
+  <div class="sl-flex print:hidden header-actions">
+    {shouldRenderSearch && <Search />}
+    <div class="sl-hidden md:sl-flex header-controls">
+      <div class="version-pill">
+        <VersionSelect />
+      </div>
+      <ThemeSwitch />
+      <a class="header-icon not-content" href="https://app.connxio.com" target="_blank" rel="noopener">
+        Portal ↗
+      </a>
+      <LanguageSelect />
+    </div>
+  </div>
+</div>
+
+<style>
+  @layer starlight.core {
+    .header {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      height: 100%;
+    }
+
+    .left-group {
+      align-items: center;
+      min-width: 0;
+    }
+
+    .title-wrapper {
+      overflow: clip;
+      padding: 0.25rem;
+      margin: -0.25rem;
+      min-width: 0;
+    }
+
+    .header-nav {
+      align-items: center;
+      gap: 2px;
+      margin-left: auto;
+    }
+
+    .header-link {
+      height: 32px;
+      color: var(--muted);
+      border-radius: 8px;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 14px;
+      font-weight: 450;
+      text-decoration: none;
+      white-space: nowrap;
+      display: inline-flex;
+      transition: color 120ms ease, background-color 120ms ease;
+    }
+
+    .header-link:hover {
+      color: var(--fg);
+      background: var(--ink-raised);
+    }
+
+    .header-link[aria-current="page"] {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      align-items: center;
+      gap: 8px;
+      margin-left: 6px;
+    }
+
+    @media (max-width: 50rem) {
+      .header-actions {
+        margin-left: auto;
+      }
+    }
+
+    .header-controls {
+      align-items: center;
+      gap: 8px;
+    }
+
+    .version-pill {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--raised) 60%, transparent);
+      border-radius: 8px;
+      padding: 0 6px;
+    }
+
+    .version-pill :global(select) {
+      padding-block: 0.25rem;
+      font-family: var(--sl-font-mono);
+      font-size: 12px;
+      width: 5.5em;
+    }
+
+    .header-icon {
+      height: 32px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 8px;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      transition: color 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .header-icon:hover {
+      color: var(--fg);
+      border-color: var(--border-strong);
+      background: var(--ink-raised);
+    }
+  }
+</style>

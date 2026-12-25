@@ -1,0 +1,116 @@
+---
+title: "Terminate"
+action_group: "Control"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Terminate action stops processing a message when a condition evaluates to `true`. Place it before the actions you want to prevent from running to stop messages based on their content and record a description and status in the logs.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Terminate condition: "'{file:status}' == 'error'" # required CxMaL boolean expression
+Log level: Error # Error (default), Minimum, Standard, or Verbose
+Description: Message terminated because its status is error. # optional; default: Message terminated
+Log status: Error # optional; default: Success
+Send to error persistence: false # optional; default: false
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Terminate
+properties:
+  condition: "'{file:status}' == 'error'" # required CxMaL boolean expression
+  logLevel: 0 # 0 = Error (default), 1 = Minimum, 2 = Standard, 3 = Verbose
+  description: "Message terminated because its status is error." # optional; supports CxMaL
+  status: "Error" # optional; supports CxMaL
+  persistError: false # optional; default: false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Terminate",
+  "properties": {
+    "condition": "'{file:status}' == 'error'",
+    "logLevel": 0,
+    "description": "Message terminated because its status is error.",
+    "status": "Error",
+    "persistError": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Termination condition
+
+### `Terminate condition`
+
+The boolean expression that determines when to stop processing. When `properties.condition` evaluates to `true`, the message is terminated; when it evaluates to `false`, processing continues to the next action. (This is distinct from the top-level action [Condition](/actions/general-settings/#condition), which controls whether the Terminate step itself is evaluated.)
+
+- **Field:** `properties.condition`
+- **Type:** `string` *(required)*
+- **Example:** `condition: "'{file:status}' == 'error'"`
+
+For example, use the following condition to terminate a message when its `status` field contains `error`:
+
+```text
+'{file:status}' == 'error'
+```
+
+See [CxMaL](/cxmal/connxio-macro-language/) for macros that access message content and metadata, and [Rules](/integrations/rules/) for condition syntax and more examples.
+
+## Logging settings
+
+### `Log level`
+
+The log level used for the termination entry. See [Log levels](/integrations/logging/#log-levels) for the available levels and how they control logging.
+
+- **Field:** `properties.logLevel`
+- **Type:** `0` | `1` | `2` | `3`
+- **Default:** `0` (`Error`)
+- **Example:** `logLevel: 2`
+
+Values:
+
+- `Error` (`0`): Logged at the error (`None`) level (default).
+- `Minimum` (`1`): Minimal operational logging.
+- `Standard` (`2`): General operational logging.
+- `Verbose` (`3`): Detailed diagnostic logging.
+
+### `Description`
+
+The message to log when processing is terminated. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.description`
+- **Type:** `string` *(optional)*
+- **Default:** `"Message terminated"`
+- **Example:** `description: "Message terminated because its status is error."`
+
+### `Log status`
+
+The status recorded in the termination log, such as `Success`, `Warning`, or `Error`. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.status`
+- **Type:** `string` *(optional)*
+- **Default:** `"Success"`
+- **Example:** `status: "Error"`
+
+### `Send to error persistence`
+
+When enabled, sends the terminated message to error persistence (failures) so it can be inspected or resumed.
+
+- **Field:** `properties.persistError`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `persistError: false`

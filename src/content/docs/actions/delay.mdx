@@ -1,0 +1,86 @@
+---
+title: "Delay"
+action_group: "Control"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Delay action pauses processing before the next action runs. Place it before the action you want to delay, and choose a fixed duration or a random duration within a configured range. The maximum delay is 300 seconds (5 minutes).
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Random: false # default: false; randomize delay between From and To
+Delay in seconds (max 300): 5 # required when Random is false (1-300); default: 5
+From (seconds): 5 # required when Random is true (0-300, less than To)
+To (seconds): 15 # required when Random is true (up to 300)
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Delay
+properties:
+  random: false # default: false
+  delay: 5 # required when random is false: fixed delay in seconds (max 300)
+  fromSeconds: null # required when random is true: lower bound in seconds
+  toSeconds: null # required when random is true: upper bound in seconds (max 300)
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Delay",
+  "properties": {
+    "random": false,
+    "delay": 5
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Random`
+
+Enable to choose a new random delay within the configured range each time the action runs. Leave disabled to use a fixed duration.
+
+- **Field:** `properties.random`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `random: true`
+
+### `Delay in seconds (max 300)`
+
+Required when `Random` is disabled. The number of seconds to wait before continuing, from `1` up to `300` seconds.
+
+- **Field:** `properties.delay`
+- **Type:** `integer` *(required when `random` is `false`)*
+- **Default:** `5`
+- **Example:** `delay: 5`
+
+### `From (seconds)`
+
+Required when `Random` is enabled. The lower limit of the random delay, in seconds (`0` to `300`, less than `To (seconds)`).
+
+- **Field:** `properties.fromSeconds`
+- **Type:** `integer` *(required when `random` is `true`)*
+- **Example:** `fromSeconds: 5`
+
+### `To (seconds)`
+
+Required when `Random` is enabled. The upper limit of the random delay, up to `300` seconds.
+
+- **Field:** `properties.toSeconds`
+- **Type:** `integer` *(required when `random` is `true`)*
+- **Example:** `toSeconds: 15`
+
+For example, set **From (seconds)** to `5` and **To (seconds)** to `15` to wait between 5 and 15 seconds each time the action runs.

@@ -1,0 +1,89 @@
+---
+title: "Format conversion"
+action_group: "Transform"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Format Conversion action converts message content from JSON to XML or from XML to JSON. Add it before an action that expects the message in a different format; the incoming message must match the source format.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Conversion format: JSON to XML # required: JSON to XML or XML to JSON
+Base node: rootNode # optional XML root element to add or remove
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: ConvertFormat
+properties:
+  convertToFormat: "xml" # required: "xml" or "json"
+  baseConvertNode: "rootNode" # optional XML root element to add or remove
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "ConvertFormat",
+  "properties": {
+    "convertToFormat": "xml",
+    "baseConvertNode": "rootNode"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Conversion format`
+
+Choose the conversion direction to match the incoming message and the format you want to produce.
+
+- **Field:** `properties.convertToFormat`
+- **Type:** `"xml"` or `"json"` *(required)*
+- **Example:** `convertToFormat: "xml"`
+
+Values:
+
+- `JSON to XML` (`"xml"`): Parses incoming JSON content and outputs XML.
+- `XML to JSON` (`"json"`): Parses incoming XML content and outputs JSON.
+
+### `Base node`
+
+The root element to add when converting JSON to XML, or remove when converting XML to JSON. XML requires a single root element; use this setting when the content needs a root element added or stripped during conversion.
+
+- **Field:** `properties.baseConvertNode`
+- **Type:** `string` *(optional)*
+- **Example:** `baseConvertNode: "rootNode"`
+
+## Example
+
+To convert the following JSON to XML, set `Conversion format` to `JSON to XML` and `Base node` to `rootNode`:
+
+```json
+{
+  "node1": "value1",
+  "node2": "value2"
+}
+```
+
+The converted XML includes the configured root element:
+
+```xml
+<rootNode>
+  <node1>value1</node1>
+  <node2>value2</node2>
+</rootNode>
+```
+
+To convert this XML back to JSON without the surrounding `rootNode`, set `Conversion format` to `XML to JSON` and `Base node` to `rootNode`.

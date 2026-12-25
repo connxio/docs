@@ -1,0 +1,120 @@
+---
+title: "Dataverse"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store the URL and application credentials for a Dataverse environment, along with limits for batched messages.
+
+Create a security configuration with **Dataverse** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+URL: https://org.crm4.dynamics.com # required
+Client ID: 00000000-0000-0000-0000-000000000000 # required
+Client secret: "••••••••" # required
+
+# Limits (Dataverse batch limits)
+Max Batch Size: 100 # optional (1-1000, default: 100)
+Batch interval in seconds: 60 # optional (1-600, default: 60)
+Max concurrent processors: 1 # optional (1-5, default: 1)
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 6 # Dataverse
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  url: "https://org.crm4.dynamics.com" # required
+  clientId: "00000000-0000-0000-0000-000000000000" # required
+  clientSecret:
+    decryptedValue: "<client-secret>" # required
+  maxBatchSize: 100 # optional (1-1000)
+  batchIntervalSeconds: 60 # optional (1-600)
+  maxConcurrentProcessors: 1 # optional (1-5)
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 6,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "url": "https://org.crm4.dynamics.com",
+    "clientId": "00000000-0000-0000-0000-000000000000",
+    "clientSecret": {
+      "decryptedValue": "<client-secret>"
+    },
+    "maxBatchSize": 100,
+    "batchIntervalSeconds": 60,
+    "maxConcurrentProcessors": 1
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `URL`
+
+The URL of the Dataverse instance.
+
+- **Field:** `globalSecurityProperties.url`
+- **Type:** `string` *(required)*
+- **Example:** `url: "https://org.crm4.dynamics.com"`
+
+### `Client ID`
+
+The client ID used to connect to the Dataverse instance.
+
+- **Field:** `globalSecurityProperties.clientId`
+- **Type:** `string` *(required)*
+- **Example:** `clientId: "00000000-0000-0000-0000-000000000000"`
+
+### `Client secret`
+
+The client secret used to connect to the Dataverse instance.
+
+- **Field:** `globalSecurityProperties.clientSecret`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required)*
+- **Example:** `clientSecret: { decryptedValue: "<client-secret>" }`
+
+## Dataverse batch limits
+
+These settings apply when batching is enabled on a [Dataverse action](/actions/dataverse/#batch-messages). They are shared across integrations using this security configuration.
+
+### `Max Batch Size`
+
+The maximum number of messages processed per interval.
+
+- **Field:** `globalSecurityProperties.maxBatchSize`
+- **Type:** `integer` *(optional, `1`–`1000`)*
+- **Default:** `100`
+- **Example:** `maxBatchSize: 100`
+
+### `Batch interval in seconds`
+
+The number of seconds to wait before processing the next batch.
+
+- **Field:** `globalSecurityProperties.batchIntervalSeconds`
+- **Type:** `integer` *(optional, `1`–`600`)*
+- **Default:** `60`
+- **Example:** `batchIntervalSeconds: 60`
+
+### `Max concurrent processors`
+
+The maximum number of concurrent processors. Processing scales up based on the message count.
+
+- **Field:** `globalSecurityProperties.maxConcurrentProcessors`
+- **Type:** `integer` *(optional, `1`–`5`)*
+- **Default:** `1`
+- **Example:** `maxConcurrentProcessors: 1`

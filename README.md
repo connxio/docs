@@ -1,24 +1,23 @@
-# Connxio documentation
+# Connxio Documentation
 
-<br>
-<p align="center" >
-    <picture>
-      <img alt="The Connxio logo" src="https://i.imgur.com/GfRL9b7.png" width="600">
-    </picture>
-</p>
+Connxio documentation built with [Astro](https://astro.build/) and [Starlight](https://starlight.astro.build/).
 
-Welcome to the Connxio Documentation repository. This repository powers the documentation site for [Connxio](https://www.evidi.com/produkter/connxio), hosted with Docusaurus and GitHub Pages.
+## Commands
 
-## About Connxio
+| Command | Action |
+| :--- | :--- |
+| `bun install` | Install dependencies |
+| `bun run dev` | Generate code-component ZIPs and start local dev server |
+| `bun run build` | Generate code-component ZIPs and build static site to `./dist/` |
+| `bun run preview` | Preview the production build locally |
+| `bun re-gen` | Fetch and normalize API `v1`, `v2`, and `v3` OpenAPI specs into `public/openapi/` |
+| `bun test` | Run CronTester unit tests |
 
-Connxio, by Evidi, is a powerful integration platform designed to facilitate seamless data and file exchange between systems. It enables users to establish connections, known as integrations, between a sender and a receiver system. Connxio supports a wide range of protocols, referred to as Adapters, to accommodate various integration scenarios.
+## Versioning
 
-## Documentation
+Documentation versions are managed with [`starlight-versions`](https://starlight-versions.vercel.app/):
 
-Our documentation is available at [docs.connxio.com](https://connxio.github.io/docs). It provides comprehensive guides and API references to help you start working with Connxio as quickly as possible.
+- **Current (`2.5.0`)**: `src/content/docs/` (sidebar in `astro.config.mjs`)
+- **Archived (`2.0.0`)**: `src/content/docs/2.0.0/` (sidebar in `src/content/versions/2.0.0.json`)
 
-## Build Status
-
-| Build & Release Status                                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [![Deploy to GitHub Pages](https://github.com/connxio/docs/actions/workflows/deploy-to-github-pages.yml/badge.svg)](https://github.com/connxio/docs/actions/workflows/deploy-to-github-pages.yml) |
+To archive the current docs as a new version, add the version above `2.0.0` in `astro.config.mjs` (`starlightVersions({ versions: [...] })`), update `current.label`, and run `bun run dev`.

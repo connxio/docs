@@ -1,0 +1,132 @@
+---
+title: "SFTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store the connection details and credentials for an SFTP server. Set the folder path on the trigger or action.
+
+Create a security configuration with **SFTP** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Connection URL: sftp-server.net:1337 # required; append :port for a custom port
+Username: sftp-user # required
+Password: "<password>" # required unless Certificate is set
+Certificate: my-ssh-private-key # optional uploaded PuTTY private key; required if Password is empty
+Certificate Passphrase: "<passphrase>" # optional passphrase for Certificate
+SSH HostKey Fingerprint: "ssh-rsa 2048 xx:xx:..." # optional server host key fingerprint
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 0 # Sftp
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  sftpConnectionUrl: "sftp-server.net:1337" # required
+  sftpUserName: "sftp-user" # required
+  sftpPassword: # provide sftpPassword, sshPrivateKeyId, or both
+    decryptedValue: "<password>"
+  sshPrivateKeyId: "00000000-0000-0000-0000-000000000000" # optional certificate id
+  sshPassphrase: # optional; used with sshPrivateKeyId
+    decryptedValue: "<passphrase>"
+  sshHostKeyFingerprint: # optional
+    decryptedValue: "ssh-rsa 2048 xx:xx:..."
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 0,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "sftpConnectionUrl": "sftp-server.net:1337",
+    "sftpUserName": "sftp-user",
+    "sftpPassword": {
+      "decryptedValue": "<password>"
+    },
+    "sshPrivateKeyId": "00000000-0000-0000-0000-000000000000",
+    "sshPassphrase": {
+      "decryptedValue": "<passphrase>"
+    },
+    "sshHostKeyFingerprint": {
+      "decryptedValue": "ssh-rsa 2048 xx:xx:..."
+    }
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Connection URL`
+
+The SFTP server address. Append a colon and port number to use a specific port, for example `sftp-server.net:1337`.
+
+- **Field:** `globalSecurityProperties.sftpConnectionUrl`
+- **Type:** `string` *(required)*
+- **Example:** `sftpConnectionUrl: "sftp-server.net:1337"`
+
+### `Username`
+
+The username used to authenticate to the server.
+
+- **Field:** `globalSecurityProperties.sftpUserName`
+- **Type:** `string` *(required)*
+- **Example:** `sftpUserName: "sftp-user"`
+
+### `Password`
+
+The password used to authenticate to the server. Provide at least one of `Password` or `Certificate`.
+
+- **Field:** `globalSecurityProperties.sftpPassword`
+- **Type:** `Secret` (`{ decryptedValue }`) *(optional; required when `sshPrivateKeyId` is not set)*
+- **Example:**
+  ```yaml
+  sftpPassword:
+    decryptedValue: "<password>"
+  ```
+
+### `Certificate`
+
+The uploaded SSH private key certificate (in PuTTY format) used for [key authentication](#key-authentication). Use **+** in the portal to upload a certificate, then select it here. Provide at least one of `Password` or `Certificate`.
+
+- **Field:** `globalSecurityProperties.sshPrivateKeyId`
+- **Type:** `string` *(optional; required when `sftpPassword` is not set)*
+- **Example:** `sshPrivateKeyId: "00000000-0000-0000-0000-000000000000"`
+
+### `Certificate Passphrase`
+
+The passphrase for the private key selected in `Certificate`.
+
+- **Field:** `globalSecurityProperties.sshPassphrase`
+- **Type:** `Secret` (`{ decryptedValue }`) *(optional)*
+- **Example:**
+  ```yaml
+  sshPassphrase:
+    decryptedValue: "<passphrase>"
+  ```
+
+### `SSH HostKey Fingerprint`
+
+The fingerprint of the server host key (labeled **Host key fingerprint** in the portal).
+
+- **Field:** `globalSecurityProperties.sshHostKeyFingerprint`
+- **Type:** `Secret` (`{ decryptedValue }`) *(optional)*
+- **Example:**
+  ```yaml
+  sshHostKeyFingerprint:
+    decryptedValue: "ssh-rsa 2048 xx:xx:..."
+  ```
+
+## Key authentication
+
+Use **Certificate** when the server supports SSH key authentication. The private key must be in PuTTY format. Username and password authentication is also supported. See the WinSCP guides for [private keys](https://winscp.net/eng/docs/public_key#private), [setting up key authentication](https://winscp.net/eng/docs/guide_public_key), and [host key fingerprints](https://winscp.net/eng/docs/faq_hostkey).

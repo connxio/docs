@@ -1,0 +1,109 @@
+---
+title: "Code transformation"
+action_group: "Transform"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Code transformation action runs a C# code component to transform message content and metadata. Use a component uploaded to Connxio or load a DLL or ZIP from an external URI. To develop and upload a component, see [Code components](/integrations/code-components/).
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Code component: MyMapper - 1.0.0 # required when Use external code component is false
+Show global: false # optional; include global Connxio components in picker
+Use external code component: false # default: false; load DLL or ZIP from an HTTP GET URI
+External component URI: https://example.com/MyCodeComponent.dll # required when Use external code component is true
+Use zip mapping: false # default: false; true for ZIP-packaged components
+DLL filename with extension: MyCodeComponent.dll # required when Use zip mapping is true
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: CodeTransformation
+properties:
+  codeMapId: "c1a2b3d4-e5f6-7890-abcd-ef1234567890" # uploaded component ID (omit for external URI)
+  codeMapVersion: "1.0.0" # uploaded component version (omit for external URI)
+  codeMappingSasUri: "https://storage.blob.core.windows.net/components/MyMapper.dll" # required: uploaded SAS URI or external HTTP GET URI
+  isGlobal: null # optional: true when using a global component
+  useZipMapping: false # default: false
+  dllFileNameWithExtension: null # required when useZipMapping is true, e.g. "MyCodeComponent.dll"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "CodeTransformation",
+  "properties": {
+    "codeMapId": "c1a2b3d4-e5f6-7890-abcd-ef1234567890",
+    "codeMapVersion": "1.0.0",
+    "codeMappingSasUri": "https://storage.blob.core.windows.net/components/MyMapper.dll",
+    "useZipMapping": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Code component settings
+
+### `Code component`
+
+Required when `Use external code component` is disabled. Select the uploaded mapping component and version to run, or use **+** to upload a new component. Toggle **Show global** in the portal to include shared global components (`properties.isGlobal: true`). See [Uploading your component](/integrations/code-components/#uploading-your-component) for details.
+
+- **Field:** `properties.codeMapId`, `properties.codeMapVersion`, `properties.codeMappingSasUri`, `properties.isGlobal`
+- **Type:** `string` (`isGlobal`: `boolean`) *(required when `Use external code component` is disabled)*
+- **Example:** `codeMapId: "c1a2b3d4-e5f6-7890-abcd-ef1234567890"`, `codeMapVersion: "1.0.0"`
+
+### `Use external code component`
+
+Enable in the portal to load a component from an external URI instead of selecting an uploaded component. When enabled, `properties.codeMapId` and `properties.codeMapVersion` are omitted and `properties.codeMappingSasUri` stores the external URI.
+
+- **Field:** `properties.codeMappingSasUri` (without `properties.codeMapId`)
+- **Type:** `boolean` *(portal toggle)*
+- **Default:** `false`
+
+## External code components
+
+Enable **Use external code component** to provide an external URI. The DLL or ZIP must be available through an HTTP GET endpoint.
+
+### `External component URI`
+
+Required when `Use external code component` is enabled. The HTTP GET URI of the DLL or ZIP to load. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.codeMappingSasUri`
+- **Type:** `string` *(required)*
+- **Example:** `codeMappingSasUri: "https://example.com/MyCodeComponent.dll"`
+
+## ZIP components
+
+ZIP components can be selected from uploaded code components or loaded from an external URI. When the selected code component is a ZIP component, the **DLL filename with extension** field appears automatically.
+
+### `Use zip mapping`
+
+Use ZIP mapping for a component packaged with its dependencies in a ZIP, whether uploaded to Connxio or loaded from an external URI. See [Zipped Code Components](/integrations/code-components/#zipped-code-components) for packaging instructions.
+
+- **Field:** `properties.useZipMapping`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `useZipMapping: true`
+
+### `DLL filename with extension`
+
+Required for ZIP components. The main component DLL inside the ZIP, including the `.dll` extension. Appears automatically when you select an uploaded ZIP component, or when you enable `Use zip mapping` for an external component.
+
+- **Field:** `properties.dllFileNameWithExtension`
+- **Type:** `string` *(required when `useZipMapping` is `true`)*
+- **Example:** `dllFileNameWithExtension: "MyCodeComponent.dll"`
+
+## Caching
+
+Components are cached for 30 seconds after loading. Keep this in mind when testing rapid changes.

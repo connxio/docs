@@ -1,0 +1,3100 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Connxio API",
+    "description": "## Introduction\n    This API is documented in the **OpenAPI format** and provides users with programmatic access to the Connxio platform, allowing them to interact with and control various aspects of their integrations and workflows. With the Connxio API, users can automate integration processes, manage configurations, and programmatically interact with the messaging capabilities, providing flexibility and customization options for seamless integration with their existing systems.\n\n    ## Cross-Origin Resource Sharing\n    This API features Cross-Origin Resource Sharing(CORS) implemented in compliance with the [W3C spec](https://www.w3.org/TR/cors/) which allows for cross-domain communication from the browser.\n    All responses have a wildcard same-origin policy.\n\n    ## Authentication\n    The Connxio API offers two forms of authentication:\n      - [API Key (required)](/connxio-portal/apikeys)\n      - [OAuth2](https://oauth.net/2/)\n      \n    The API Key is required for all requests to the API. The OAuth2 authentication is implemented using the [Client Credentials Flow](https://datatracker.ietf.org/doc/html/rfc6749#section-4.4) and is strongly recommended for all requests to the API.. This API version has been deprecated. Please use one of the new APIs available from the explorer.",
+    "contact": {
+      "name": "Evidi",
+      "url": "https://www.evidi.com",
+      "email": "support@connxio.no"
+    },
+    "version": "1.0",
+    "x-logo": {
+      "url": "/img/connxio-logo.svg",
+      "altText": "Connxio Logo"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.connxio.com"
+    }
+  ],
+  "paths": {
+    "/v1/management/integration": {
+      "get": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Gets a list of integration configurations for the subscription",
+        "operationId": "GET_api/v1/management/integration",
+        "parameters": [
+          {
+            "name": "subscriptionId",
+            "in": "query",
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companyId",
+            "in": "header",
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The list of integrations for the subscription",
+            "content": {
+              "text/plain; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationConfig"
+                  }
+                }
+              },
+              "application/json; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationConfig"
+                  }
+                }
+              },
+              "text/json; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationConfig"
+                  }
+                }
+              },
+              "application/xml; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationConfig"
+                  }
+                }
+              },
+              "text/xml; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IntegrationConfig"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Creates or updates an integration configuration",
+        "operationId": "POST_api/v1/management/integration",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "header",
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "",
+          "content": {
+            "application/json-patch+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPostRequest"
+              }
+            },
+            "application/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPostRequest"
+              }
+            },
+            "text/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPostRequest"
+              }
+            },
+            "application/*+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPostRequest"
+              }
+            },
+            "application/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPostRequest"
+              }
+            },
+            "text/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPostRequest"
+              }
+            },
+            "application/*+xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/IntegrationPostRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated integration configuration",
+            "content": {
+              "text/plain; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "application/json; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "text/json; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "application/xml; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "text/xml; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The created integration configuration",
+            "content": {
+              "text/plain; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "application/json; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "text/json; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "application/xml; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "text/xml; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request did not pass validation. Check your request and error message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/management/integration/{id}": {
+      "get": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Gets the integration configuration corresponding to the configCorrelationId",
+        "operationId": "GET_api/v1/management/integration/{id}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companyId",
+            "in": "header",
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The integration corresponding to the configCorrelationId",
+            "content": {
+              "text/plain; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "application/json; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "text/json; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "application/xml; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              },
+              "text/xml; x-api-version=1.0": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationConfig"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A integration corresponding to the configCorrelationId could not be found"
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/management/integration/{id}/subscription/{subscriptionId}": {
+      "delete": {
+        "tags": [
+          "Integration"
+        ],
+        "summary": "Deletes the integration configuration corresponding to the configCorrelationId",
+        "operationId": "DELETE_api/v1/management/integration/{id}/subscription/{subscriptionId}",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subscriptionId",
+            "in": "path",
+            "description": "",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "companyId",
+            "in": "header",
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Integration configuration deleted"
+          },
+          "400": {
+            "description": "Request did not pass validation. Check your request and error message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/message": {
+      "post": {
+        "tags": [
+          "Message"
+        ],
+        "summary": "Sends a single message to Connxio",
+        "operationId": "POST_api/v1/message",
+        "parameters": [
+          {
+            "name": "MessageEncoding",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ConfigCorrelationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "InterchangeId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SenderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ReceiverId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "DocumentType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "FileName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              },
+              "examples": {
+                "Example request": {
+                  "value": "{\"foo\":\"bar\"}"
+                }
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              },
+              "examples": {
+                "Example request": {
+                  "value": "<root>\n  <Foo>bar</Foo>\n</root>"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The message was validated and sent to the Connxio engine"
+          },
+          "400": {
+            "description": "The supplied message or metadata did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/message/new/batch": {
+      "post": {
+        "tags": [
+          "Message"
+        ],
+        "summary": "Sends a batch of messages to Connxio",
+        "operationId": "POST_api/v1/message/new/batch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MessageBodyRequest"
+                }
+              },
+              "examples": {
+                "Array of MessageBodyRequest": {
+                  "value": "[{\"messageBody\":\"string\",\"fileName\":\"string\",\"configCorrelationId\":\"string\",\"interchangeId\":\"string\",\"messageEncoding\":\"string\",\"documentType\":\"string\",\"senderId\":\"string\",\"receiverId\":\"string\"}]"
+                }
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/ArrayOfMessageBodyRequest"
+              },
+              "examples": {
+                "Array of MessageBodyRequest": {
+                  "value": "<ArrayOfMessageBodyRequest>\n  <MessageBodyRequest>\n    <MessageBody>string</MessageBody>\n    <FileName>string</FileName>\n    <ConfigCorrelationId>string</ConfigCorrelationId>\n    <InterchangeId>string</InterchangeId>\n    <MessageEncoding>string</MessageEncoding>\n    <DocumentType>string</DocumentType>\n    <SenderId>string</SenderId>\n    <ReceiverId>string</ReceiverId>\n  </MessageBodyRequest>\n</ArrayOfMessageBodyRequest>"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The message was validated and sent to the Connxio engine"
+          },
+          "400": {
+            "description": "The supplied message or metadata did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/message/new": {
+      "post": {
+        "tags": [
+          "Message"
+        ],
+        "summary": "Sends a single message to Connxio",
+        "operationId": "POST_api/v1/message/new",
+        "requestBody": {
+          "description": "The messages and metadata as an array",
+          "content": {
+            "application/json-patch+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              }
+            },
+            "application/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              }
+            },
+            "text/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              }
+            },
+            "application/*+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              }
+            },
+            "application/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              }
+            },
+            "text/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              }
+            },
+            "application/*+xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageBodyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The message was validated and sent to the Connxio engine"
+          },
+          "400": {
+            "description": "The supplied message or metadata did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/eventgrid": {
+      "post": {
+        "tags": [
+          "Message"
+        ],
+        "summary": "Sends an Event Grid message to Connxio. Use query parameters for metadata and the full content body for the Event Grid message.",
+        "operationId": "POST_api/v1/eventgrid",
+        "parameters": [
+          {
+            "name": "MessageEncoding",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ConfigCorrelationId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "InterchangeId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "SenderId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ReceiverId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "DocumentType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "FileName",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EventGridMessage"
+                }
+              },
+              "examples": {
+                "Array of EventGridMessage": {
+                  "value": "[{\"topic\":\"string\",\"subject\":\"string\",\"eventType\":\"string\",\"eventTime\":\"2023-03-31T19:29:12.612Z\",\"id\":\"string\",\"data\":\"string\",\"dataVersion\":\"string\",\"metadataVersion\":\"string\"}]"
+                }
+              }
+            },
+            "application/xml": {
+              "schema": {
+                "$ref": "#/components/schemas/ArrayOfEventGridMessage"
+              },
+              "examples": {
+                "Array of EventGridMessage": {
+                  "value": "<ArrayOfEventGridMessage>\n  <EventGridMessage>\n    <Topic>string</Topic>\n    <Subject>string</Subject>\n    <EventType>string</EventType>\n    <EventTime>2023-03-31T19:27:48.597Z</EventTime>\n    <Id>string</Id>\n    <Data>string</Data>\n    <DataVersion>string</DataVersion>\n    <MetadataVersion>string</MetadataVersion>\n  </EventGridMessage>\n</ArrayOfEventGridMessage>"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The message was validated and sent to the Connxio engine"
+          },
+          "400": {
+            "description": "The supplied message or metadata did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/resend/archeo": {
+      "post": {
+        "tags": [
+          "Resend"
+        ],
+        "summary": "Resend a resendable Archeo Logstep",
+        "operationId": "POST_api/v1/resend/archeo",
+        "requestBody": {
+          "description": "The message and metadata as json",
+          "content": {
+            "application/json-patch+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "text/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/*+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "text/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/*+xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The message was validated and sent to the Connxio engine"
+          },
+          "400": {
+            "description": "The supplied message or metadata did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/resend/archeo/restart": {
+      "post": {
+        "tags": [
+          "Resend"
+        ],
+        "summary": "Resend any Archeo Logstep from the beginning of the transaction",
+        "operationId": "POST_api/v1/resend/archeo/restart",
+        "requestBody": {
+          "description": "The message and metadata as json",
+          "content": {
+            "application/json-patch+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "text/json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/*+json; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "text/xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            },
+            "application/*+xml; x-api-version=1.0": {
+              "schema": {
+                "$ref": "#/components/schemas/ArcheoResendEventRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The message was validated and sent to the Connxio engine"
+          },
+          "400": {
+            "description": "The supplied message or metadata did not pass validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    },
+    "/v1/management/subscription": {
+      "get": {
+        "tags": [
+          "Subscription"
+        ],
+        "summary": "Returns the list of subscriptions for a company",
+        "operationId": "GET_api/v1/management/subscription",
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "header",
+            "description": "",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The list of subscriptions for the company",
+            "content": {
+              "text/plain; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnXioSubscription"
+                  }
+                }
+              },
+              "application/json; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnXioSubscription"
+                  }
+                }
+              },
+              "text/json; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnXioSubscription"
+                  }
+                }
+              },
+              "application/xml; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnXioSubscription"
+                  }
+                }
+              },
+              "text/xml; x-api-version=1.0": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConnXioSubscription"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ErrorResponseCanonical"
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Could not contact internal services. Please try again later or contact our support department"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AckOptions": {
+        "type": "object",
+        "properties": {
+          "sendAck": {
+            "type": "boolean"
+          },
+          "adapterType": {
+            "type": "string",
+            "nullable": true
+          },
+          "connectionProperties": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationSasUri": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "isTransformationGlobal": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "ackOutboundFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "useZipMapping": {
+            "type": "boolean"
+          },
+          "sendNegativeAck": {
+            "type": "boolean"
+          },
+          "dllFileNameWithExtension": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AckOptionsRequest": {
+        "type": "object",
+        "properties": {
+          "sendAck": {
+            "type": "boolean"
+          },
+          "adapterType": {
+            "type": "string",
+            "nullable": true
+          },
+          "connectionProperties": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationSasUri": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "ackOutboundFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "sendNegativeAck": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionType": {
+        "enum": [
+          "None",
+          "FTP",
+          "SFTP",
+          "REST",
+          "Api",
+          "AzureStorageBlob",
+          "AzureStorageFile",
+          "AzureStorageTable",
+          "AzureStorageQueue",
+          "ServiceBus",
+          "EventGrid",
+          "Email",
+          "TimeTrigger",
+          "Discard",
+          "Redirect",
+          "Dataverse",
+          "EventHub",
+          "EventStream",
+          "EventStreamConsumer",
+          "Sql",
+          "DataBricksDeltaSharing",
+          "Splitting",
+          "Batching",
+          "CodeTransformation",
+          "ConvertFormat",
+          "PrettifyFormat",
+          "Terminate",
+          "Delay",
+          "Script",
+          "Log",
+          "Scope",
+          "If",
+          "Foreach",
+          "Until"
+        ],
+        "type": "string"
+      },
+      "AdapterConnectionProperties": {
+        "type": "object",
+        "properties": {
+          "adapterType": {
+            "type": "string",
+            "nullable": true
+          },
+          "adapterId": {
+            "type": "string",
+            "nullable": true
+          },
+          "adapterName": {
+            "type": "string",
+            "nullable": true
+          },
+          "connectionProperties": {
+            "type": "string",
+            "nullable": true
+          },
+          "ackOptions": {
+            "$ref": "#/components/schemas/AckOptions"
+          },
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Condition"
+          },
+          "intervalOptions": {
+            "$ref": "#/components/schemas/IntervalOptions"
+          },
+          "continuousBatchOptions": {
+            "$ref": "#/components/schemas/ContinuousBatchOptions"
+          },
+          "subAction": {
+            "$ref": "#/components/schemas/SubAction"
+          },
+          "wrapperType": {
+            "$ref": "#/components/schemas/WrapperType"
+          },
+          "mightBeWrapped": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdapterConnectionPropertiesRequest": {
+        "required": [
+          "adapterType"
+        ],
+        "type": "object",
+        "properties": {
+          "adapterType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "adapterId": {
+            "type": "string",
+            "nullable": true
+          },
+          "adapterName": {
+            "type": "string",
+            "nullable": true
+          },
+          "connectionProperties": {
+            "type": "string",
+            "nullable": true
+          },
+          "ackOptions": {
+            "$ref": "#/components/schemas/AckOptionsRequest"
+          },
+          "mightBeWrapped": {
+            "type": "boolean"
+          },
+          "wrapperType": {
+            "$ref": "#/components/schemas/WrapperType"
+          },
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ConditionRequest"
+          },
+          "intervalOptions": {
+            "$ref": "#/components/schemas/IntervalOptionsRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AdapterType": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ArcheoLogStepMetaData": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionTypeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageTypeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "senderName": {
+            "type": "string",
+            "nullable": true
+          },
+          "recieverName": {
+            "type": "string",
+            "nullable": true
+          },
+          "statusName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          },
+          "processed": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArcheoResendEventRequest": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "contentSasUri": {
+            "type": "string",
+            "nullable": true
+          },
+          "resendDateTime": {
+            "type": "string",
+            "nullable": true
+          },
+          "logStepMetaData": {
+            "$ref": "#/components/schemas/ArcheoLogStepMetaData"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArrayOfEventGridMessage": {
+        "type": "object",
+        "properties": {
+          "eventGridMessages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventGridMessage"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ArrayOfMessageBodyRequest": {
+        "type": "object",
+        "properties": {
+          "messageBodyRequests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageBodyRequest"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Condition": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expression": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConditionRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "expression": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ConnXioSubscription": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ContinuousBatchOptions": {
+        "type": "object",
+        "properties": {
+          "useContinuousBatch": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Contract": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "CxAction": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ActionType"
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "subAction": {
+            "$ref": "#/components/schemas/SubAction"
+          },
+          "loggingOverrides": {
+            "$ref": "#/components/schemas/LoggingActionOverrides"
+          },
+          "properties": {
+            "nullable": true,
+            "readOnly": true
+          },
+          "condition": {
+            "type": "string",
+            "nullable": true
+          },
+          "outputFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "outputEncoding": {
+            "type": "string",
+            "nullable": true
+          },
+          "scopeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "scopeBranch": {
+            "type": "string",
+            "nullable": true
+          },
+          "ackOptions": {
+            "$ref": "#/components/schemas/AckOptions"
+          },
+          "intervalOptions": {
+            "$ref": "#/components/schemas/IntervalOptions"
+          },
+          "continuousBatchOptions": {
+            "$ref": "#/components/schemas/ContinuousBatchOptions"
+          },
+          "duplicateDetectionOptions": {
+            "$ref": "#/components/schemas/DuplicateDetectionOptions"
+          },
+          "runAfter": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/RunAfter"
+              }
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CxTrigger": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ActionType"
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "subAction": {
+            "$ref": "#/components/schemas/SubAction"
+          },
+          "loggingOverrides": {
+            "$ref": "#/components/schemas/LoggingActionOverrides"
+          },
+          "properties": {
+            "nullable": true,
+            "readOnly": true
+          },
+          "intervalExpression": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputEncoding": {
+            "type": "string",
+            "nullable": true
+          },
+          "removeBom": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "wrapperType": {
+            "$ref": "#/components/schemas/WrapperType"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DuplicateDetectionOptions": {
+        "type": "object",
+        "properties": {
+          "terminateOnDuplicate": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "terminationStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "entryTtlMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Environment": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "ErrorResponseCanonical": {
+        "type": "object",
+        "properties": {
+          "errorCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errorMessage": {
+            "type": "string",
+            "nullable": true
+          },
+          "errorType": {
+            "type": "string",
+            "nullable": true
+          },
+          "friendlyErrorMessage": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "EventGridMessage": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "nullable": true
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventType": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "nullable": true
+          },
+          "dataVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "metadataVersion": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "InboundConnectionRequest": {
+        "required": [
+          "adapterType"
+        ],
+        "type": "object",
+        "properties": {
+          "adapterType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "adapterId": {
+            "type": "string",
+            "nullable": true
+          },
+          "adapterName": {
+            "type": "string",
+            "nullable": true
+          },
+          "connectionProperties": {
+            "type": "string",
+            "nullable": true
+          },
+          "ackOptions": {
+            "$ref": "#/components/schemas/AckOptionsRequest"
+          },
+          "mightBeWrapped": {
+            "type": "boolean"
+          },
+          "wrapperType": {
+            "$ref": "#/components/schemas/WrapperType"
+          },
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ConditionRequest"
+          },
+          "intervalOptions": {
+            "$ref": "#/components/schemas/IntervalOptionsRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "InboundRetryOptionsRequest": {
+        "type": "object",
+        "properties": {
+          "failureRetryIntervalSeconds": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "turnOffFailureRetry": {
+            "type": "boolean"
+          },
+          "retryOnNonTransientFailures": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntegrationConfig": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CxTrigger"
+            },
+            "nullable": true
+          },
+          "actions": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CxAction"
+            },
+            "nullable": true
+          },
+          "inboundConnection": {
+            "$ref": "#/components/schemas/AdapterConnectionProperties"
+          },
+          "subIntegrations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubIntegration"
+            },
+            "nullable": true
+          },
+          "sender": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageInboundFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageInboundEncoding": {
+            "type": "string",
+            "nullable": true
+          },
+          "pollingIntervalInSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "intervalExpression": {
+            "type": "string",
+            "nullable": true
+          },
+          "removeBom": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "handleAsBinaryFile": {
+            "type": "boolean"
+          },
+          "loggingWebhooks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoggingWebhookConfig"
+            },
+            "nullable": true
+          },
+          "retryOptions": {
+            "$ref": "#/components/schemas/RetryOptions"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/Environment"
+          },
+          "internalLoggingOptions": {
+            "$ref": "#/components/schemas/InternalLoggingOptions"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "companyId": {
+            "type": "string",
+            "nullable": true
+          },
+          "companyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "subscriptionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "subscriptionName": {
+            "type": "string",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "configCorrelationId": {
+            "type": "string",
+            "nullable": true,
+            "deprecated": true
+          },
+          "transactionType": {
+            "type": "string",
+            "nullable": true,
+            "deprecated": true
+          },
+          "updatedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "cosmosEntityName": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "_etag": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntegrationPostRequest": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "transactionType": {
+            "type": "string",
+            "nullable": true,
+            "deprecated": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "configCorrelationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "handleAsBinaryFile": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "retryOptions": {
+            "$ref": "#/components/schemas/RetryOptionsRequest"
+          },
+          "loggingWebhooks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoggingWebhookConfigRequest"
+            },
+            "nullable": true
+          },
+          "unmappedProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JToken"
+            },
+            "nullable": true
+          },
+          "pollingIntervalInSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "intervalExpression": {
+            "type": "string",
+            "nullable": true
+          },
+          "stopOnEncodingError": {
+            "type": "boolean"
+          },
+          "removeBom": {
+            "type": "boolean"
+          },
+          "messageInboundEncoding": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageInboundFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "sender": {
+            "type": "string",
+            "nullable": true
+          },
+          "subIntegrations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubIntegrationRequest"
+            },
+            "nullable": true
+          },
+          "inboundConnection": {
+            "$ref": "#/components/schemas/InboundConnectionRequest"
+          },
+          "hasActionBasedPayload": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "InternalLoggingOptions": {
+        "type": "object",
+        "properties": {
+          "logLevel": {
+            "$ref": "#/components/schemas/LogLevel"
+          },
+          "logMessageContent": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "logMetaData": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntervalOptions": {
+        "type": "object",
+        "properties": {
+          "useInterval": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "pollingIntervalInSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "batchSize": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "intervalExpression": {
+            "type": "string",
+            "nullable": true
+          },
+          "retryOptions": {
+            "$ref": "#/components/schemas/IntervalRetryOptions"
+          },
+          "sequentialDeliveryCorrelationType": {
+            "$ref": "#/components/schemas/SequentialDeliveryCorrelationType"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntervalOptionsRequest": {
+        "type": "object",
+        "properties": {
+          "useInterval": {
+            "type": "boolean"
+          },
+          "pollingIntervalInSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "batchSize": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "intervalExpression": {
+            "type": "string",
+            "nullable": true
+          },
+          "retryOptions": {
+            "$ref": "#/components/schemas/InboundRetryOptionsRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IntervalRetryOptions": {
+        "type": "object",
+        "properties": {
+          "failureRetryIntervalSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "turnOffFailureRetry": {
+            "type": "boolean"
+          },
+          "retryOnNonTransientFailures": {
+            "type": "boolean"
+          },
+          "retryOnIntervalStatusInconsistency": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "JToken": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/JToken"
+        }
+      },
+      "LogLevel": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "LoggingActionOverrides": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "logLevel": {
+            "$ref": "#/components/schemas/LogLevel"
+          },
+          "messageType": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionTag": {
+            "type": "string",
+            "nullable": true
+          },
+          "sender": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "logMessageContent": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "logMetadata": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "turnOffErrorPersistance": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoggingWebhookConfig": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "$ref": "#/components/schemas/Contract"
+          },
+          "endpointURL": {
+            "type": "string",
+            "nullable": true
+          },
+          "httpVerb": {
+            "type": "string",
+            "nullable": true
+          },
+          "webhookConnectionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "adapterType": {
+            "$ref": "#/components/schemas/AdapterType"
+          },
+          "queryString": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxRetries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "timeout": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "authorizationHeaderKey": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "type": {
+            "$ref": "#/components/schemas/WebhookType"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "logLevel": {
+            "$ref": "#/components/schemas/LogLevel"
+          },
+          "inboundMesssageType": {
+            "type": "string",
+            "nullable": true
+          },
+          "outboundMessageType": {
+            "type": "string",
+            "nullable": true
+          },
+          "logMessageContent": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "transactionTag": {
+            "type": "string",
+            "nullable": true
+          },
+          "customInboundDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "customOutboundDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "logMetaData": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useExternalContentService": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "sendContentOnExternalServiceFailure": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "externalContentServiceWebhook": {
+            "$ref": "#/components/schemas/RestConnectionProperties"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoggingWebhookConfigRequest": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "$ref": "#/components/schemas/Contract"
+          },
+          "endpointURL": {
+            "pattern": "^\\S*$",
+            "type": "string",
+            "nullable": true
+          },
+          "httpVerb": {
+            "minLength": 1,
+            "type": "string",
+            "nullable": true
+          },
+          "webhookConnectionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "adapterType": {
+            "$ref": "#/components/schemas/AdapterType"
+          },
+          "queryString": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxRetries": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "timeout": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "authorizationHeaderKey": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "type": {
+            "$ref": "#/components/schemas/WebhookType"
+          },
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "logLevel": {
+            "$ref": "#/components/schemas/LogLevel"
+          },
+          "inboundMesssageType": {
+            "type": "string",
+            "nullable": true
+          },
+          "outboundMessageType": {
+            "type": "string",
+            "nullable": true
+          },
+          "logMessageContent": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "transactionTag": {
+            "type": "string",
+            "nullable": true
+          },
+          "customInboundDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "customOutboundDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "logMetaData": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useExternalContentService": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "sendContentOnExternalServiceFailure": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "externalContentServiceWebhook": {
+            "$ref": "#/components/schemas/RestConnectionPropertiesRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MessageBodyRequest": {
+        "required": [
+          "messageBody"
+        ],
+        "type": "object",
+        "properties": {
+          "messageFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageEncoding": {
+            "type": "string",
+            "nullable": true
+          },
+          "configCorrelationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "interchangeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "senderId": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiverId": {
+            "type": "string",
+            "nullable": true
+          },
+          "recieverId": {
+            "type": "string",
+            "nullable": true,
+            "deprecated": true
+          },
+          "documentType": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageBody": {
+            "type": "string",
+            "format": "byte"
+          },
+          "fileName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NextLinkType": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "PagingType": {
+        "enum": [
+          0,
+          1
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "RestConnectionProperties": {
+        "type": "object",
+        "properties": {
+          "endpointURL": {
+            "type": "string",
+            "nullable": true
+          },
+          "httpVerb": {
+            "type": "string",
+            "nullable": true
+          },
+          "webhookConnectionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorizationHeaderType": {
+            "type": "string",
+            "nullable": true
+          },
+          "apimSubscriptionKey": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "oAuthUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthBody": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthClientId": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthClientSecret": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "usePaging": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useDateDelta": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "pagingType": {
+            "$ref": "#/components/schemas/PagingType"
+          },
+          "nextLinkType": {
+            "$ref": "#/components/schemas/NextLinkType"
+          },
+          "pathName": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthGrantType": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthPwd": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "oAuthScope": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthResource": {
+            "type": "string",
+            "nullable": true
+          },
+          "oAuthMethod": {
+            "type": "string",
+            "nullable": true
+          },
+          "customAuthenticationProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "basicAuthenticationUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "basicAuthenticationPassword": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "restConnectionPropertiesSecondary": {
+            "$ref": "#/components/schemas/RestConnectionProperties"
+          },
+          "terminateOnDuplicateDetection": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "duplicateTerminationStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "duplicateDetectionEntryTtlMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "restResponseErrorHandlingRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestResponseErrorHandlingRule"
+            },
+            "nullable": true
+          },
+          "customTimeout": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "useCustomTokenHeader": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "customTokenHeader": {
+            "$ref": "#/components/schemas/StringStringKeyValuePair"
+          },
+          "handleResponseAsBinary": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "variableName": {
+            "type": "string",
+            "nullable": true
+          },
+          "useContentAsRequestBody": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useResponsAsContent": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "continueOnGraphQlError": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "graphQlVariables": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RestConnectionPropertiesRequest": {
+        "type": "object",
+        "properties": {
+          "endpointURL": {
+            "type": "string",
+            "nullable": true
+          },
+          "httpVerb": {
+            "type": "string",
+            "nullable": true
+          },
+          "webhookConnectionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "apimSubscriptionKey": {
+            "$ref": "#/components/schemas/Secret"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "usePaging": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "useDateDelta": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "pagingType": {
+            "$ref": "#/components/schemas/PagingType"
+          },
+          "nextLinkType": {
+            "$ref": "#/components/schemas/NextLinkType"
+          },
+          "pathName": {
+            "type": "string",
+            "nullable": true
+          },
+          "restConnectionPropertiesSecondary": {
+            "$ref": "#/components/schemas/RestConnectionPropertiesRequest"
+          },
+          "restResponseErrorHandlingRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RestResponseErrorHandlingRule"
+            },
+            "nullable": true
+          },
+          "customTimeout": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RestResponseErrorHandlingActionType": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "RestResponseErrorHandlingRule": {
+        "type": "object",
+        "properties": {
+          "statusCodes": {
+            "type": "string",
+            "nullable": true
+          },
+          "action": {
+            "$ref": "#/components/schemas/RestResponseErrorHandlingActionType"
+          },
+          "retry": {
+            "type": "boolean"
+          },
+          "customStatus": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "RetryOptions": {
+        "type": "object",
+        "properties": {
+          "failureCountIntervalMinutes": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "reQueueMaxDelaySeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "reQueueMinDelaySeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxErrorsPerInterval": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "numberOfRetries": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "turnOffErrorPersistance": {
+            "type": "boolean"
+          },
+          "maxDelayActions": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "inboundRetryOptions": {
+            "$ref": "#/components/schemas/IntervalRetryOptions"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RetryOptionsRequest": {
+        "type": "object",
+        "properties": {
+          "failureCountIntervalMinutes": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "reQueueMaxDelaySeconds": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "reQueueMinDelaySeconds": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "maxErrorsPerInterval": {
+            "maximum": 2147483647,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "numberOfRetries": {
+            "maximum": 15,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "turnOffErrorPersistance": {
+            "type": "boolean"
+          },
+          "maxDelayActions": {
+            "maximum": 15,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "inboundRetryOptions": {
+            "$ref": "#/components/schemas/InboundRetryOptionsRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RunAfter": {
+        "enum": [
+          "Succeeded",
+          "Failed",
+          "Skipped"
+        ],
+        "type": "string"
+      },
+      "Secret": {
+        "type": "object",
+        "properties": {
+          "decryptedValue": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "version": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SequentialDeliveryCorrelationType": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "StringStringKeyValuePair": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "nullable": true
+          },
+          "value": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SubAction": {
+        "enum": [
+          0,
+          1,
+          3
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "SubIntegration": {
+        "type": "object",
+        "properties": {
+          "subIntegrationId": {
+            "type": "string",
+            "nullable": true
+          },
+          "subintegrationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransformationAction"
+            },
+            "nullable": true
+          },
+          "outboundConnections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdapterConnectionProperties"
+            },
+            "nullable": true
+          },
+          "preDefinedUserProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "messageOutboundFormat": {
+            "type": "string",
+            "nullable": true
+          },
+          "messageOutboundEncoding": {
+            "type": "string",
+            "nullable": true
+          },
+          "loggingWebhookOverrides": {
+            "$ref": "#/components/schemas/SubintegrationLoggingConfigOverride"
+          },
+          "sender": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Condition"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SubIntegrationRequest": {
+        "required": [
+          "messageOutboundFormat",
+          "outboundConnections",
+          "subIntegrationId",
+          "transformations"
+        ],
+        "type": "object",
+        "properties": {
+          "subIntegrationId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "subintegrationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "sender": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiver": {
+            "type": "string",
+            "nullable": true
+          },
+          "loggingWebhookOverrides": {
+            "$ref": "#/components/schemas/SubintegrationLoggingConfigOverride"
+          },
+          "transformations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransformationActionRequest"
+            }
+          },
+          "outboundConnections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdapterConnectionPropertiesRequest"
+            }
+          },
+          "messageOutboundFormat": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "messageOutboundEncoding": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "preDefinedUserProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ConditionRequest"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SubintegrationLoggingConfigOverride": {
+        "type": "object",
+        "properties": {
+          "logLevel": {
+            "$ref": "#/components/schemas/LogLevel"
+          },
+          "inboundMesssageType": {
+            "type": "string",
+            "nullable": true
+          },
+          "outboundMessageType": {
+            "type": "string",
+            "nullable": true
+          },
+          "logMessageContent": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "transactionTag": {
+            "type": "string",
+            "nullable": true
+          },
+          "customInboundDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "customOutboundDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "logMetaData": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransformationAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationType": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "properties": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "condition": {
+            "$ref": "#/components/schemas/Condition"
+          },
+          "intervalOptions": {
+            "$ref": "#/components/schemas/IntervalOptions"
+          },
+          "continuousBatchOptions": {
+            "$ref": "#/components/schemas/ContinuousBatchOptions"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransformationActionRequest": {
+        "required": [
+          "properties",
+          "transformationType"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "transformationType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "transformationName": {
+            "type": "string",
+            "nullable": true
+          },
+          "properties": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ConditionRequest"
+          },
+          "intervalOptions": {
+            "$ref": "#/components/schemas/IntervalOptionsRequest"
+          },
+          "continuousBatchOptions": {
+            "$ref": "#/components/schemas/ContinuousBatchOptions"
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebhookType": {
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "type": "integer",
+        "format": "int32"
+      },
+      "WrapperType": {
+        "enum": [
+          0,
+          1,
+          2
+        ],
+        "type": "integer",
+        "format": "int32"
+      }
+    },
+    "securitySchemes": {
+      "Connxio-Api-Key": {
+        "type": "apiKey",
+        "description": "API Key for Connxio API. Can also be set using a query parameter. If using the webhook functionality, the header 'Connxio-Api-Webhook' must also be set to 'true'",
+        "name": "Connxio-Api-Key",
+        "in": "header"
+      },
+      "Connxio-Api-key": {
+        "type": "apiKey",
+        "description": "API Key for Connxio API as a query parameter. Only use if headers are unavailable to you.",
+        "name": "Connxio-Api-Key",
+        "in": "query"
+      },
+      "Connxio-Api-Webhook": {
+        "type": "apiKey",
+        "description": "This header must be set to 'true' to enable webhook functionality for the API key",
+        "name": "Connxio-Api-Webhook",
+        "in": "header"
+      },
+      "Bearer": {
+        "type": "http",
+        "description": "JWT Authorization header using the Bearer scheme.",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "Connxio-Api-Key": [],
+      "Bearer": []
+    }
+  ]
+}

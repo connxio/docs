@@ -1,0 +1,67 @@
+---
+title: "Redirect"
+action_group: "Control"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Redirect action sends a message to another integration within Connxio. Use it to route messages between integrations or reuse a shared processing flow.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Integration: Process orders # required target integration
+Preserve Interchange ID: false # default: false
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Redirect
+properties:
+  integrationId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890" # required target integration ID
+  preserveInterchangeId: false # default: false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Redirect",
+  "properties": {
+    "integrationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "preserveInterchangeId": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Integration`
+
+The target integration within Connxio that receives the redirected message.
+
+- **Field:** `properties.integrationId`
+- **Type:** `string` *(required)*
+- **Example:** `integrationId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"`
+
+### `Preserve Interchange ID`
+
+Enable to keep the message's original interchange ID when redirecting it. Leave disabled to generate a new interchange ID.
+
+- **Field:** `properties.preserveInterchangeId`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `preserveInterchangeId: true`
+
+:::caution[Circular redirects]
+Connxio allows circular redirects, where a message is routed back to an integration it has already passed through. These can cause infinite processing loops that count toward subscription usage and affect billing costs. Check the complete redirect flow to avoid unintended loops.
+:::

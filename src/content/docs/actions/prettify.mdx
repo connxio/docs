@@ -1,0 +1,61 @@
+---
+title: "Prettify"
+action_group: "Transform"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Prettify action formats JSON or XML message content with indentation and line breaks to make it easier to read and debug. Place it after actions that modify the content and before the action that sends it to the receiving system, or where you want to inspect formatted content during debugging.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, and output format.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Name: Prettify # required
+Enabled: true # default: true
+Condition: 1 == 1 # optional CxMaL boolean expression
+Output format: json # optional; default: inherited from parent
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: PrettifyFormat
+properties:
+  enabled: true # default: true
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "PrettifyFormat",
+  "properties": {
+    "enabled": true
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+Prettify has no action-specific portal fields beyond [general settings](/actions/general-settings/).
+
+### `Enabled`
+
+Property flag on `PrettifyFormatProperties` included in serialized configurations. Keep set to `true`; use the top-level action [Enabled](/actions/general-settings/#enabled) setting to enable or disable the step.
+
+- **Field:** `properties.enabled`
+- **Type:** `boolean`
+- **Default:** `true`
+- **Example:** `enabled: true`
+
+## Supported content
+
+The message content must be JSON or XML. Prettifying adds formatting whitespace, which increases the message size.

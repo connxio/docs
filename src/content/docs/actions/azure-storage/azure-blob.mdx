@@ -1,0 +1,185 @@
+---
+title: "Azure Blob"
+action_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure Blob action retrieves or writes content in Azure Blob Storage. Choose **Get** to collect blob content for later actions, or **Upsert** to create or replace a blob with the current message content.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-storage-connection # required: Connection String or Azure Credential
+Container Name: messages # required
+Operation: Upsert # required: Upsert or Get
+
+# Upsert settings (when Operation is Upsert)
+Blob name: "{filename}" # optional CxMaL pattern; defaults to interchange ID
+Create the container if not exists: true # default: true
+New interchange ID: false # default: false
+
+# Get settings (when Operation is Get)
+# Blob name: "{filename}" # required
+# Variable name: CustomerData # required
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageBlob
+# subAction: EventGrid # optional: EventGrid when retrieving blob content from an Event Grid event
+properties:
+  type: "blob"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  securityConfigType: ConnectionString # ConnectionString or AzureCredential
+  containerName: "messages" # required
+  operation: Upsert # required: Upsert or Get
+
+  # Upsert settings (when operation is Upsert)
+  outboundFilenamePattern: "{filename}" # optional CxMaL blob name pattern
+  createIfNotExists: true # default: true
+  forceNewInterchange: false # default: false
+
+  # Get settings (when operation is Get)
+  # blobName: "{filename}" # required unless subAction is EventGrid
+  # variableName: "CustomerData" # required unless useEventContentAsFileContent is true
+  # useEventContentAsFileContent: false # subAction: EventGrid only
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageBlob",
+  "properties": {
+    "type": "blob",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "securityConfigType": "ConnectionString",
+    "containerName": "messages",
+    "operation": "Upsert",
+    "outboundFilenamePattern": "{filename}",
+    "createIfNotExists": true,
+    "forceNewInterchange": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) containing the connection properties for your Azure Storage account. Supports [Connection string](/integrations/security-configurations/connection-string/) (`"ConnectionString"`) and [Azure Credential](/integrations/security-configurations/azure-credential/) (`"AzureCredential"`). Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId` (paired with `properties.securityConfigType`)
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Container Name`
+
+The container to retrieve blobs from or write blobs to. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "messages"`
+
+### `Operation`
+
+Choose whether to retrieve an existing blob or write the current message content to a blob.
+
+- **Field:** `properties.operation`
+- **Type:** `"Upsert"` | `"Get"` *(required)*
+- **Default:** `"Upsert"`
+- **Example:** `operation: "Upsert"`
+
+Values:
+
+- `Upsert` (`"Upsert"`): Creates a blob or replaces an existing blob with the same name.
+- `Get` (`"Get"`): Retrieves blob content and stores it as collected data for later actions.
+
+## Get settings
+
+Select **Get** to retrieve blob content and store it as collected data for later actions.
+
+### `Blob name`
+
+The name of the blob to retrieve. Use [CxMaL](/cxmal/connxio-macro-language/) macros to build the name dynamically.
+
+- **Field:** `properties.blobName`
+- **Type:** `string` *(required when `operation` is `"Get"`, unless `subAction` is `"EventGrid"`)*
+- **Example:** `blobName: "{filename}"`
+
+### `Variable name`
+
+The name used to access the retrieved content in the metadata's `DataCollection` values. Reference it using the [data collection macro](/cxmal/macros/datacollection/) or a [code component](/integrations/code-components/).
+
+- **Field:** `properties.variableName`
+- **Type:** `string` *(required when `operation` is `"Get"`, unless `useEventContentAsFileContent` is `true`)*
+- **Example:** `variableName: "CustomerData"`
+
+### `Use event content as file content`
+
+Shown when the action is configured as the **Event Grid** blob retrieval step (`subAction: "EventGrid"`) after an [Azure Event Grid](/triggers/event-grid/) trigger with **Use event as content** enabled. Connxio resolves the blob path from `data.url` in the incoming Event Grid event; enable this option to replace the message content with the retrieved blob content instead of storing it in `DataCollection` under `Variable name`.
+
+- **Field:** `properties.useEventContentAsFileContent` (on `CxAction` with `subAction: "EventGrid"`)
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useEventContentAsFileContent: true`
+
+## Upsert settings
+
+Select **Upsert** to write the current message content to Blob Storage.
+
+### `Blob name`
+
+The name of the blob to write, without the file extension (Connxio appends the outgoing format extension automatically). Use [CxMaL](/cxmal/connxio-macro-language/) macros to build a dynamic name from message content or metadata. Defaults to the message's interchange ID when omitted.
+
+- **Field:** `properties.outboundFilenamePattern`
+- **Type:** `string` *(optional)*
+- **Default:** interchange ID
+- **Example:** `outboundFilenamePattern: "{filename}"`
+
+### `Create the container if not exists`
+
+Creates the destination container if it does not exist. When `false`, the container must already exist before delivery.
+
+- **Field:** `properties.createIfNotExists`
+- **Type:** `boolean` *(optional)*
+- **Default:** `true`
+- **Example:** `createIfNotExists: true`
+
+### `New interchange ID`
+
+Removes the interchange ID from the action-specific metadata so that a new ID is generated when the message re-enters Connxio.
+
+- **Field:** `properties.forceNewInterchange`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `forceNewInterchange: false`
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Retry
+
+The Get operation uses backoff retry. See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.
+
+## Retrieval considerations
+
+Keep retrieved blobs small to reduce processing time. For enrichment, aim for blobs below 1 MB, and below 100 KB for best performance. The transformation timeout is 10 minutes; large or slow retrievals can delay processing or cause it to fail.
+
+A blob is retrieved each time the Get action runs. Parallel message processing can produce many simultaneous requests, so ensure the storage account can handle the expected traffic and account for storage usage costs.
+
+If retrieval fails after retries, the message is sent to failure handling.

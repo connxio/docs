@@ -1,0 +1,101 @@
+---
+title: "FTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Store the connection details and credentials for an FTP server. Set the folder path on the trigger or action.
+
+Create a security configuration with **FTP** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Connection URL: ftp-server.net:1337 # required; append :port for a custom port
+Username: ftp-user # required
+Password: "<password>" # required
+FTPS security type: Explicit # None, Implicit, or Explicit; default: None
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 1 # Ftp
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  ftpConnectionUrl: "ftp-server.net:1337" # required
+  ftpUserName: "ftp-user" # required
+  ftpPassword: # required
+    decryptedValue: "<password>"
+  ftpsClientSecurityType: 2 # 0=None, 1=Implicit, 2=Explicit; default: 0
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 1,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "ftpConnectionUrl": "ftp-server.net:1337",
+    "ftpUserName": "ftp-user",
+    "ftpPassword": {
+      "decryptedValue": "<password>"
+    },
+    "ftpsClientSecurityType": 2
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Connection URL`
+
+The FTP server address. Append a colon and port number to use a specific port, for example `ftp-server.net:1337`.
+
+- **Field:** `globalSecurityProperties.ftpConnectionUrl`
+- **Type:** `string` *(required)*
+- **Example:** `ftpConnectionUrl: "ftp-server.net:1337"`
+
+### `Username`
+
+The username used to authenticate to the server.
+
+- **Field:** `globalSecurityProperties.ftpUserName`
+- **Type:** `string` *(required)*
+- **Example:** `ftpUserName: "ftp-user"`
+
+### `Password`
+
+The password used to authenticate to the server.
+
+- **Field:** `globalSecurityProperties.ftpPassword`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required)*
+- **Example:**
+  ```yaml
+  ftpPassword:
+    decryptedValue: "<password>"
+  ```
+
+### `FTPS security type`
+
+Choose `Explicit` or `Implicit` for FTPS communication, or `None` to disable FTPS.
+
+- **Field:** `globalSecurityProperties.ftpsClientSecurityType`
+- **Type:** `FtpsClientSecurityType` (`0` = `None`, `1` = `Implicit`, `2` = `Explicit`) *(optional)*
+- **Default:** `0` (`None`)
+- **Example:** `ftpsClientSecurityType: 2`
+
+Values:
+
+- `None` (`0`): Disables FTPS and connects over plain FTP.
+- `Implicit` (`1`): Uses implicit FTPS, negotiating TLS immediately when establishing the connection.
+- `Explicit` (`2`): Uses explicit FTPS, upgrading the FTP connection to TLS.
+
+See the [WinSCP FTPS documentation](https://winscp.net/eng/docs/ftps) for details about explicit and implicit FTPS.

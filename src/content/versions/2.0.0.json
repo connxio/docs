@@ -1,0 +1,159 @@
+{
+  "sidebar": [
+    { "label": "Home", "slug": "" },
+    {
+      "label": "Getting Started",
+      "collapsed": true,
+      "items": [
+        { "label": "What is Connxio?", "slug": "getting-started/why-connxio" },
+        { "label": "Core Concepts", "slug": "getting-started/core-concepts" },
+        { "label": "Creating your first integration", "slug": "getting-started/first-integration" }
+      ]
+    },
+    {
+      "label": "Integrations",
+      "collapsed": true,
+      "items": [
+        { "label": "Getting started", "slug": "integrations/first-integration" },
+        {
+          "label": "Adapters",
+          "collapsed": true,
+          "items": [
+            { "label": "Introduction", "slug": "integrations/adapters" },
+            {
+              "label": "Inbound",
+              "collapsed": true,
+              "items": [
+                { "label": "Connxio API", "slug": "integrations/adapters/inbound/api" },
+                { "label": "Azure Storage", "slug": "integrations/adapters/inbound/azure-storage" },
+                { "label": "Databricks", "slug": "integrations/adapters/inbound/databricks" },
+                { "label": "Email", "slug": "integrations/adapters/inbound/email" },
+                { "label": "Event Grid", "slug": "integrations/adapters/inbound/event-grid" },
+                { "label": "Azure Event Hub", "slug": "integrations/adapters/inbound/event-hub" },
+                { "label": "REST", "slug": "integrations/adapters/inbound/rest" },
+                { "label": "Azure Service Bus", "slug": "integrations/adapters/inbound/service-bus" },
+                { "label": "FTP and SFTP", "slug": "integrations/adapters/inbound/sftp" },
+                { "label": "Time Trigger", "slug": "integrations/adapters/inbound/time-trigger" }
+              ]
+            },
+            {
+              "label": "Outbound",
+              "collapsed": true,
+              "items": [
+                { "label": "ACK", "slug": "integrations/adapters/outbound/acknowledgment" },
+                { "label": "Azure Storage", "slug": "integrations/adapters/outbound/azure-storage" },
+                { "label": "Dataverse", "slug": "integrations/adapters/outbound/dataverse" },
+                { "label": "Discard", "slug": "integrations/adapters/outbound/discard" },
+                { "label": "Email", "slug": "integrations/adapters/outbound/email" },
+                { "label": "GraphQL", "slug": "integrations/adapters/outbound/graphql" },
+                { "label": "Redirect", "slug": "integrations/adapters/outbound/redirect" },
+                { "label": "REST", "slug": "integrations/adapters/outbound/rest" },
+                { "label": "Azure Service Bus", "slug": "integrations/adapters/outbound/service-bus" },
+                { "label": "FTP and SFTP", "slug": "integrations/adapters/outbound/sftp" }
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Transformations",
+          "collapsed": true,
+          "items": [
+            { "label": "Code Components", "slug": "integrations/transformation/code-components" },
+            { "label": "Batching", "slug": "integrations/transformation/batching" },
+            { "label": "Splitting", "slug": "integrations/transformation/splitting" },
+            { "label": "Scripts", "slug": "integrations/transformation/script" },
+            { "label": "Data Collection", "slug": "integrations/transformation/data-collection" },
+            { "label": "Format Conversion", "slug": "integrations/transformation/format-conversion" },
+            { "label": "Prettify Content", "slug": "integrations/transformation/prettify" },
+            { "label": "Delay", "slug": "integrations/transformation/delay" },
+            { "label": "Terminate", "slug": "integrations/transformation/terminate" },
+            { "label": "Azure Blob Storage", "slug": "integrations/transformation/blob-get" },
+            { "label": "Log", "slug": "integrations/transformation/log" }
+          ]
+        },
+        {
+          "label": "Connxio Macro Language",
+          "collapsed": true,
+          "items": [
+            { "label": "Connxio Macro Language", "slug": "integrations/cxmal/connxio-macro-language" },
+            {
+              "label": "CxMaL Macros",
+              "collapsed": true,
+              "items": [
+                { "label": "Datacollection", "slug": "integrations/cxmal/macros/datacollection" },
+                { "label": "Date macro", "slug": "integrations/cxmal/macros/date" },
+                { "label": "File macro", "slug": "integrations/cxmal/macros/file" },
+                { "label": "Filename macro", "slug": "integrations/cxmal/macros/filename" },
+                { "label": "GUID macro", "slug": "integrations/cxmal/macros/guid" },
+                { "label": "Interchange macro", "slug": "integrations/cxmal/macros/interchange" },
+                { "label": "Metadata macro", "slug": "integrations/cxmal/macros/metadata" },
+                { "label": "StatusEvent macro", "slug": "integrations/cxmal/macros/statusevent" },
+                { "label": "User-defined properties", "slug": "integrations/cxmal/macros/userdefinedproperties" }
+              ]
+            },
+            {
+              "label": "CxMaL Pipes",
+              "collapsed": true,
+              "items": [
+                { "label": "Array pipe", "slug": "integrations/cxmal/pipes/array" },
+                { "label": "Date pipe", "slug": "integrations/cxmal/pipes/date" },
+                { "label": "Error pipe", "slug": "integrations/cxmal/pipes/error" },
+                { "label": "Null pipe", "slug": "integrations/cxmal/pipes/null" },
+                { "label": "String pipe", "slug": "integrations/cxmal/pipes/string" }
+              ]
+            }
+          ]
+        },
+        { "label": "Encoding", "slug": "integrations/encoding" },
+        { "label": "Logging", "slug": "integrations/logging" },
+        { "label": "Metadata", "slug": "integrations/metadata" },
+        { "label": "Synchronous", "slug": "integrations/synchronous" },
+        { "label": "Triggering Interval", "slug": "integrations/triggering-interval" },
+        { "label": "Rules", "slug": "integrations/rules" },
+        { "label": "Retry", "slug": "integrations/retry" },
+        { "label": "Event Streams", "slug": "integrations/event-stream" }
+      ]
+    },
+    {
+      "label": "Connxio Portal",
+      "collapsed": true,
+      "items": [
+        { "label": "Introduction", "slug": "connxio-portal" },
+        { "label": "API Keys", "slug": "connxio-portal/apikeys" },
+        { "label": "Security Configurations", "slug": "connxio-portal/security-configurations" },
+        { "label": "Testing", "slug": "connxio-portal/testing" },
+        { "label": "Resending", "slug": "connxio-portal/connxio-resending" },
+        { "label": "Resending API", "slug": "connxio-portal/resending-api" },
+        { "label": "Custom APIs", "slug": "connxio-portal/custom-api" },
+        {
+          "label": "Users",
+          "collapsed": true,
+          "items": [
+            { "label": "User Preferences", "slug": "connxio-portal/users/preferences" },
+            { "label": "User Management", "slug": "connxio-portal/users/user-management" }
+          ]
+        },
+        { "label": "Templates", "slug": "connxio-portal/templates" },
+        { "label": "Environment Variables", "slug": "connxio-portal/environment-variables" }
+      ]
+    },
+    {
+      "label": "Interacting with Connxio",
+      "collapsed": true,
+      "items": [
+        {
+          "label": "Connxio NuGet",
+          "collapsed": true,
+          "items": [
+            { "label": "Introduction", "slug": "interaction/nuget/introduction" },
+            { "label": "Connxio API", "slug": "interaction/nuget/connxio-api" },
+            { "label": "Service Bus", "slug": "interaction/nuget/service-bus" },
+            { "label": "Azure Storage Blob", "slug": "interaction/nuget/azure-blob" }
+          ]
+        },
+        { "label": "Wrappers", "slug": "interaction/wrappers" }
+      ]
+    },
+    { "label": "Functionality", "slug": "functionality" }
+  ]
+}

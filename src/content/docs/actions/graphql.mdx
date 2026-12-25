@@ -1,0 +1,225 @@
+---
+title: "GraphQL"
+action_group: "HTTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Use the GraphQL action to send queries or mutations, collect response data for later actions, or replace the current message content with the response.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Request settings
+Method: POST # required: default POST
+URL: https://example.com/graphql # required
+Query: | # required when Use content as request body is false
+  query GetCustomer($id: ID!) {
+    customer(id: $id) {
+      id
+      name
+    }
+  }
+Variables: '{"id": "123"}' # optional JSON object
+Authorization: my-graphql-auth # optional HTTP security configuration
+Headers:
+  Content-Type: application/json
+Variable name: Customer # optional data collection key
+
+# GraphQL settings
+Custom timeout (seconds): 60 # 10-180; default: 60
+Use content as request body: false # default: false
+Use response as content: false # default: false
+Continue on GraphQL error: false # default: false
+Sequential delivery: false # default: false
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: REST
+subAction: GraphQL
+properties:
+  httpVerb: "POST" # required
+  endpointURL: "https://example.com/graphql" # required
+  body: | # required when useContentAsRequestBody is false
+    query GetCustomer($id: ID!) {
+      customer(id: $id) {
+        id
+        name
+      }
+    }
+  graphQlVariables: '{"id": "123"}' # optional JSON string of query variables
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # optional security configuration id
+  headers:
+    Content-Type: "application/json"
+  variableName: "Customer" # optional data collection key
+  customTimeout: 60 # 10-180 seconds; default: 60
+  useContentAsRequestBody: false # default: false
+  useResponsAsContent: false # default: false
+  continueOnGraphQlError: false # default: false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "REST",
+  "subAction": "GraphQL",
+  "properties": {
+    "httpVerb": "POST",
+    "endpointURL": "https://example.com/graphql",
+    "body": "query GetCustomer($id: ID!) { customer(id: $id) { id name } }",
+    "graphQlVariables": "{\"id\": \"123\"}",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "variableName": "Customer",
+    "customTimeout": 60,
+    "useContentAsRequestBody": false,
+    "useResponsAsContent": false,
+    "continueOnGraphQlError": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Request settings
+
+### `Method`
+
+The HTTP method to use when calling the GraphQL endpoint.
+
+- **Field:** `properties.httpVerb`
+- **Type:** `string` *(required)*
+- **Default:** `"POST"`
+- **Example:** `httpVerb: "POST"`
+
+### `URL`
+
+The GraphQL endpoint to call. Supports [CxMaL](/cxmal/connxio-macro-language/) expressions.
+
+- **Field:** `properties.endpointURL`
+- **Type:** `string` *(required)*
+- **Example:** `endpointURL: "https://example.com/graphql"`
+
+### `Query`
+
+The GraphQL query or mutation to execute. Required when `Use content as request body` is disabled.
+
+- **Field:** `properties.body`
+- **Type:** `string` *(required when `useContentAsRequestBody` is `false`)*
+- **Example:** `body: "query { customers { id name } }"`
+
+### `Variables`
+
+The values for variables declared in the GraphQL query or mutation, serialized as a JSON object string. Open the Variables editor in the portal to provide them as JSON.
+
+- **Field:** `properties.graphQlVariables`
+- **Type:** `string` *(optional, JSON object string)*
+- **Example:** `graphQlVariables: "{\"id\": \"123\"}"`
+
+### `Authorization`
+
+Select the [security configuration](/integrations/security-configurations/) used to authenticate the request, if required by the endpoint. Use **+** in the portal to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(optional)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Headers`
+
+Additional request headers required by the endpoint, such as authentication or content-type headers.
+
+- **Field:** `properties.headers`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  headers:
+    Content-Type: "application/json"
+  ```
+
+### `Variable name`
+
+Stores the response under this key in metadata data collection. Reference it in later steps using [the data collection macro](/cxmal/macros/datacollection/) or a script/code component. Cannot contain spaces.
+
+- **Field:** `properties.variableName`
+- **Type:** `string` *(optional)*
+- **Example:** `variableName: "Customer"`
+
+## Schema introspection
+
+If the endpoint supports schema introspection, Connxio can fetch its schema to provide query validation and autocompletion in the editor. The schema status appears beside **Query**.
+
+## GraphQL settings
+
+### `Custom timeout (seconds)`
+
+How long to wait for the endpoint to respond before the request times out. The allowed range is `10` to `180` seconds.
+
+- **Field:** `properties.customTimeout`
+- **Type:** `integer` *(optional)*
+- **Default:** `60`
+- **Example:** `customTimeout: 60`
+
+### `Use content as request body`
+
+Enable to send the current message content instead of the query and variables configured in the editor. The content must already be a valid GraphQL request payload.
+
+- **Field:** `properties.useContentAsRequestBody`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useContentAsRequestBody: false`
+
+### `Use response as content`
+
+Enable to replace the current message content with the response body. Subsequent actions receive this content.
+
+- **Field:** `properties.useResponsAsContent`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useResponsAsContent: false`
+
+### `Continue on GraphQL error`
+
+Enable to continue processing when the GraphQL response body contains an error. Use [Advanced error handling](#advanced-error-handling) to configure rules for unsuccessful HTTP status codes.
+
+- **Field:** `properties.continueOnGraphQlError`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `continueOnGraphQlError: false`
+
+### `Sequential delivery` (`intervalOptions.useInterval`)
+
+Enable to deliver one message at a time within a correlation group. See [Sequential delivery](#sequential-delivery) for grouping and retry settings.
+
+- **Field:** `intervalOptions.useInterval`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `useInterval: true`
+
+## Sequential delivery
+
+Enable **Sequential delivery** (`intervalOptions`) to limit a correlation group to one message at a time, waiting for the current message and optional delivery delay before picking up the next message. Delivery is sequential at this action, but arrival order from earlier pipeline steps is not guaranteed.
+
+See [Sequential delivery](/actions/general-settings/#sequential-delivery) and [Correlation types](/actions/general-settings/#throttling) for the `intervalOptions` fields (`pollingIntervalInSeconds`, `sequentialDeliveryCorrelationType`, and `retryOptions`).
+
+## Advanced error handling
+
+Use the **Advanced error handling** tab to define rules for unsuccessful HTTP responses. Configure the status codes to match, the action to take, a custom log status, and whether to retry before applying the rule.
+
+The available actions are **Terminate on error**, **Redirect to secondary endpoint**, and **Continue on error**. See the HTTP action's [Advanced error handling](/actions/http/#advanced-error-handling) for the shared settings and fallback behavior.
+
+**Continue on GraphQL error** controls errors in the GraphQL response body separately from these HTTP status-code rules.
+
+## Retry
+
+See the HTTP action's [Retry](/actions/http/#retry) section for HTTP status-code and network-error handling, and [Retry](/integrations/retry/) for Connxio's retry configuration. Sequential delivery exposes the same failure retry options as the HTTP action.

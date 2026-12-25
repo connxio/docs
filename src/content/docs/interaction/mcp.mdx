@@ -1,0 +1,99 @@
+---
+title: "Connxio MCP server"
+description: "Connect AI assistants such as GitHub Copilot, Claude Code, and Codex to Connxio through the Connxio MCP server."
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Connxio MCP server lets AI assistants work with Connxio through the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/). Once connected, an assistant can read and manage integrations, code components, schemas, environment variables, security configurations, and tests, and investigate errors and performance metrics on your behalf.
+
+The server status, available tools, and connection snippets are listed on [mcp.connxio.com](https://mcp.connxio.com/).
+
+:::caution
+The Connxio MCP server is in preview. Tools and behavior may change.
+:::
+
+## Server details
+
+| Setting              | Value                          |
+| -------------------- | ------------------------------ |
+| MCP endpoint         | `https://mcp.connxio.com/mcp`  |
+| Transport            | Streamable HTTP                |
+| Authorization server | `https://auth.connxio.com/`    |
+
+The server uses OAuth. Your MCP client opens a browser window the first time it connects, and you sign in with your Connxio user. The assistant can only access the subscriptions and resources that your user has access to.
+
+## Connect a client
+
+<Tabs>
+<TabItem label="GitHub Copilot app / CLI">
+
+```sh
+copilot mcp add --transport http connxio https://mcp.connxio.com/mcp
+```
+
+This adds the server for both the GitHub Copilot app and Copilot CLI. Start a new session and sign in when prompted.
+
+</TabItem>
+<TabItem label="VS Code">
+
+```sh
+code --add-mcp '{"name":"connxio","type":"http","url":"https://mcp.connxio.com/mcp"}'
+```
+
+You can also use the **Install in VS Code** button on [mcp.connxio.com](https://mcp.connxio.com/). Start the server from the MCP view in VS Code and sign in when prompted.
+
+</TabItem>
+<TabItem label="Claude Code">
+
+```sh
+claude mcp add --transport http connxio https://mcp.connxio.com/mcp
+```
+
+Then run `/mcp` in Claude Code to sign in.
+
+</TabItem>
+<TabItem label="Codex">
+
+```sh
+codex mcp add connxio --url https://mcp.connxio.com/mcp
+codex mcp login connxio
+```
+
+Restart Codex afterwards if the tools do not show up.
+
+</TabItem>
+</Tabs>
+
+Other MCP clients that support remote HTTP servers with OAuth can connect using the endpoint above.
+
+## Subscriptions
+
+Most tools operate on a single Connxio subscription. When a tool is called without a `subscriptionId`, the server uses your stored default subscription, or your only active subscription if you have just one. Ask the assistant to list your subscriptions and set a default to avoid ambiguity.
+
+## Tools
+
+Tools are grouped by area. Each tool is marked as **Read**, **Write**, or **Destructive**. Destructive tools require explicit confirmation (`confirm: true`) before they run, and most MCP clients also ask you to approve write operations.
+
+| Area                  | Tools                                                                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Subscriptions         | Read: `list_subscriptions`, `get_current_subscription`<br />Write: `set_default_subscription`                                                                                      |
+| Integrations          | Read: `list_integrations`, `get_integration`<br />Write: `create_integration`, `create_integration_no_validation`, `update_integration`<br />Destructive: `delete_integration`       |
+| Code components       | Read: `list_code_components`, `get_code_component`, `get_code_component_versions`<br />Write: `deprecate_code_component`, `rename_code_component`, `update_component_in_integration`<br />Destructive: `delete_code_component` |
+| Schemas               | Read: `list_schemas`, `get_schema`, `get_schema_content`, `get_schema_versions`<br />Write: `upload_schema`, `deprecate_schema`<br />Destructive: `delete_schema`                  |
+| Environment variables | Read: `list_environment_variables`, `get_environment_variable`<br />Write: `create_environment_variable`<br />Destructive: `delete_environment_variable`                           |
+| Security configs      | Read: `list_security_configs`, `get_security_config`<br />Write: `create_security_config`<br />Destructive: `delete_security_config`                                              |
+| Test groups           | Read: `list_test_groups`, `get_test_group`<br />Write: `create_test_group`, `update_test_group`<br />Destructive: `delete_test_group`                                             |
+| Test files            | Read: `get_test_file`, `get_integration_test_file`<br />Write: `upload_test_file`, `upload_integration_test_file`                                                                  |
+| Test runs             | Read: `list_test_runs`, `get_test_run`, `list_integration_test_runs`, `get_integration_test_run`<br />Write: `start_test_run`, `start_integration_test_run`                       |
+| Errors                | Read: `list_subscription_errors`, `list_integration_errors`, `get_interchange_error`                                                                                               |
+| Performance           | Read: `list_company_performance_metrics`, `list_subscription_performance_metrics`, `list_integration_performance_metrics`, `get_interchange_performance_metric`                    |
+
+See [mcp.connxio.com](https://mcp.connxio.com/) for the current list of tools and their descriptions.
+
+## Example prompts
+
+- "List the integrations in my default subscription that had errors in the last 24 hours."
+- "Show the error for interchange `<interchangeId>` and suggest a fix."
+- "Upload this JSON schema and list its versions."
+- "Run the test group for the order integration and summarize the results."

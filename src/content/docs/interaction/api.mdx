@@ -1,0 +1,77 @@
+---
+title: "Connxio API"
+description: "Use the Connxio REST API to send messages, manage configuration, and monitor integrations programmatically."
+---
+
+import { LinkCard } from "@astrojs/starlight/components";
+
+The Connxio API is a REST API that gives programmatic access to Connxio over HTTPS. You can call it from any application or service that can make HTTP requests, without using a Connxio client package.
+
+<LinkCard
+  title="Connxio API reference"
+  description="Interactive OpenAPI reference with every endpoint, request format, and response."
+  href="/reference/connxio-api/"
+/>
+
+## Base URL
+
+All requests are sent to:
+
+```text
+https://api.connxio.com
+```
+
+Each endpoint is prefixed with its API version, for example `https://api.connxio.com/v3/messages/{integrationId}`.
+
+## Versions
+
+The API is available in three versions. Use the version selector in the [API reference](/reference/connxio-api/) to see the endpoints for each one.
+
+| Version | Use for                                                                                                                                       |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| **v3**  | Recommended for new work. Supports action-based integrations, and adds schemas, errors, performance metrics, test groups, test runs, and triggers. |
+| **v2**  | Messages, integrations, code components, environment variables, security configurations, and subscriptions.                                  |
+| **v1**  | Legacy endpoints for messages, integrations, subscriptions, and Archeo resending. Kept for existing clients.                                  |
+
+## What you can do
+
+| Area                                          | Examples                                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Messages                                      | Send a single message, a batch of messages, or Event Grid events to an integration.          |
+| Triggers                                      | Manually trigger an integration's inbound adapter (v3).                                     |
+| Integrations                                  | List, get, create, update, and delete integrations.                                          |
+| Code components, schemas, and configuration   | Manage code components, schemas, environment variables, and security configurations.         |
+| Testing                                       | Upload test files, manage test groups, and start and read test runs (v3).                   |
+| Monitoring                                    | Retrieve errors and performance metrics for a company, subscription, integration, or interchange (v3). |
+| Resending                                     | Resend messages through Archeo. See [Resending API](/interaction/resending-api/).           |
+
+## Authentication
+
+Authenticate each request with one of the following:
+
+- **API key:** Send the key in the `Connxio-Api-Key` header. Create keys for a subscription and scope in the [Connxio Portal](/connxio-portal/apikeys/). If headers are unavailable, the key can also be passed as the `Connxio-Api-Key` query parameter.
+- **Bearer token:** Send a JWT in the `Authorization: Bearer <token>` header. Ask your Connxio representative for OAuth credentials.
+
+When an API key is used for webhooks, also set the `Connxio-Api-Webhook` header to `true`.
+
+## Send a message
+
+To send messages to an integration through the API:
+
+1. Configure the integration's [Connxio API trigger](/triggers/api/).
+2. Create an [API key](/connxio-portal/apikeys/) for the relevant subscription and scope.
+3. Send a `POST` request with the message as the body:
+
+```sh
+curl -X POST "https://api.connxio.com/v3/messages/<integrationId>" \
+  -H "Connxio-Api-Key: <api-key>" \
+  -H "Content-Type: application/json" \
+  -d '{"foo":"bar"}'
+```
+
+The response contains the interchange IDs of the created messages. When the integration uses synchronous communication, the response contains the transformed message instead.
+
+## Other ways to use the API
+
+- For .NET applications, the [Connxio Interaction NuGet package](/interaction/nuget/connxio-api/) wraps the API with ready-made HTTP handlers.
+- The [Connxio MCP server](/interaction/mcp/) exposes many of the same operations to AI assistants such as GitHub Copilot, Claude Code, and Codex.

@@ -1,0 +1,244 @@
+---
+title: "HTTP"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+Authenticate HTTP/REST requests, data collection, and webhook logging.
+
+Create a security configuration with **HTTP** as the security type. Set its name and subscription scope using the [general settings](/integrations/security-configurations/#general-settings), then fill in the properties below.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Headers:
+  X-Api-Key: your-api-key
+Authorization Header Type: OAuth2 (Bearer) # None, OAuth2 (Bearer), or Basic; default: None
+
+# OAuth 2.0 (when Authorization Header Type is OAuth2 (Bearer))
+Token URL: POST https://login.example.com/oauth2/v2.0/token # required
+Client ID: 00000000-0000-0000-0000-000000000000 # required
+Client Secret: "<client-secret>" # required
+Grant Type: client_credentials # required
+Scope / Resource: Scope # Scope or Resource
+OAuth Scope: api://example/.default # optional; used when Scope is selected
+# OAuth Resource: https://api.example.com # optional; used when Resource is selected
+Custom authentication properties: # optional token request parameters
+  audience: https://api.example.com
+Custom token header: false # default: false
+# Key: Authorization # required when Custom token header is true
+# Value: "Bearer {token}" # required when Custom token header is true
+
+# Basic authentication (when Authorization Header Type is Basic)
+# Username: api-user # required
+# Password: "<password>" # required
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+securityType: 2 # Http
+isGlobal: true
+globalSecurityProperties: # or securityProperties.<subscriptionId> when isGlobal is false
+  headers:
+    X-Api-Key: "your-api-key"
+  authorizationHeaderType: "oauth2" # "none", "oauth2", or "basic"
+  oAuthMethod: "POST" # HTTP verb for token request; default: "POST"
+  oAuthUrl: "https://login.example.com/oauth2/v2.0/token"
+  oAuthClientId: "00000000-0000-0000-0000-000000000000"
+  oAuthClientSecret:
+    decryptedValue: "<client-secret>"
+  oAuthGrantType: "client_credentials"
+  oAuthScope: "api://example/.default" # or set oAuthResource instead
+  oAuthResource: ""
+  customAuthenticationProperties:
+    audience: "https://api.example.com"
+  useCustomTokenHeader: false
+  # customTokenHeader: # used when useCustomTokenHeader is true
+  #   key: "Authorization"
+  #   value: "Bearer {token}"
+  # basicAuthenticationUserName: "api-user" # used when authorizationHeaderType is "basic"
+  # basicAuthenticationPassword:
+  #   decryptedValue: "<password>"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "securityType": 2,
+  "isGlobal": true,
+  "globalSecurityProperties": {
+    "headers": {
+      "X-Api-Key": "your-api-key"
+    },
+    "authorizationHeaderType": "oauth2",
+    "oAuthMethod": "POST",
+    "oAuthUrl": "https://login.example.com/oauth2/v2.0/token",
+    "oAuthClientId": "00000000-0000-0000-0000-000000000000",
+    "oAuthClientSecret": {
+      "decryptedValue": "<client-secret>"
+    },
+    "oAuthGrantType": "client_credentials",
+    "oAuthScope": "api://example/.default",
+    "customAuthenticationProperties": {
+      "audience": "https://api.example.com"
+    },
+    "useCustomTokenHeader": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Headers`
+
+Headers to include with outgoing requests, such as an API key or other parameters required by the endpoint. These headers are not sent when requesting OAuth authentication tokens.
+
+- **Field:** `globalSecurityProperties.headers`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  headers:
+    X-Api-Key: "your-api-key"
+  ```
+
+### `Authorization Header Type`
+
+Choose `None`, `OAuth2 (Bearer)`, or `Basic` to match the endpoint authentication scheme.
+
+- **Field:** `globalSecurityProperties.authorizationHeaderType`
+- **Type:** `"none"` | `"oauth2"` | `"basic"` *(required)*
+- **Default:** `"none"`
+- **Example:** `authorizationHeaderType: "oauth2"`
+
+Values:
+
+- `None` (`"none"`): Sends requests without an automatic `Authorization` header (configured `Headers` are still included).
+- `OAuth2 (Bearer)` (`"oauth2"`): Requests an OAuth 2.0 access token and includes it on outgoing requests. See [OAuth 2.0](#oauth-20).
+- `Basic` (`"basic"`): Sends Base64-encoded credentials in the `Authorization` header. See [Basic authentication](#basic-authentication).
+
+## OAuth 2.0
+
+Select **OAuth2 (Bearer)** (`"oauth2"`) as the authorization header type and enter the values required by your authentication provider.
+
+### `Authentication URL`
+
+The URL used to request an access token (labeled **Token URL** in the portal), paired with the HTTP method used for the token request (`oAuthMethod`).
+
+- **Field:** `globalSecurityProperties.oAuthUrl` (and `globalSecurityProperties.oAuthMethod`)
+- **Type:** `string` *(required when `authorizationHeaderType` is `"oauth2"`)*; `oAuthMethod`: `"GET"` | `"POST"` | `"PUT"` | `"DELETE"` | `"PATCH"` *(optional)*
+- **Default:** `oAuthMethod: "POST"`
+- **Example:** `oAuthUrl: "https://login.example.com/oauth2/v2.0/token"`
+
+### `Client ID`
+
+The client ID registered with the authentication provider.
+
+- **Field:** `globalSecurityProperties.oAuthClientId`
+- **Type:** `string` *(required when `authorizationHeaderType` is `"oauth2"`)*
+- **Example:** `oAuthClientId: "00000000-0000-0000-0000-000000000000"`
+
+### `Client Secret`
+
+The client secret registered with the authentication provider.
+
+- **Field:** `globalSecurityProperties.oAuthClientSecret`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required when `authorizationHeaderType` is `"oauth2"`)*
+- **Example:**
+  ```yaml
+  oAuthClientSecret:
+    decryptedValue: "<client-secret>"
+  ```
+
+### `Grant Type`
+
+The grant type used to request a token, for example `client_credentials`.
+
+- **Field:** `globalSecurityProperties.oAuthGrantType`
+- **Type:** `string` *(required when `authorizationHeaderType` is `"oauth2"`)*
+- **Example:** `oAuthGrantType: "client_credentials"`
+
+### `Scope / Resource`
+
+Choose whether the token request sends a scope or a resource, as required by the authentication provider. In the data model, populate either `oAuthScope` or `oAuthResource`.
+
+- **Field:** `globalSecurityProperties.oAuthScope` or `globalSecurityProperties.oAuthResource`
+- **Type:** UI selector (`Scope` or `Resource`)
+- **Default:** `Scope`
+
+### `OAuth Scope`
+
+The scope to request when `Scope` is selected.
+
+- **Field:** `globalSecurityProperties.oAuthScope`
+- **Type:** `string` *(optional)*
+- **Example:** `oAuthScope: "api://example/.default"`
+
+### `Resource`
+
+The resource to request when `Resource` is selected (labeled **OAuth Resource** in the portal).
+
+- **Field:** `globalSecurityProperties.oAuthResource`
+- **Type:** `string` *(optional)*
+- **Example:** `oAuthResource: "https://api.example.com"`
+
+### `Custom authentication properties`
+
+Additional key-value parameters required by the authentication provider for the token request.
+
+- **Field:** `globalSecurityProperties.customAuthenticationProperties`
+- **Type:** `Record<string, string>` *(optional)*
+- **Example:**
+  ```yaml
+  customAuthenticationProperties:
+    audience: "https://api.example.com"
+  ```
+
+### `Custom token header`
+
+Enable to customize the HTTP header used to send the access token instead of the default `Authorization: Bearer <token>` header. Set **Key** (`customTokenHeader.key`) to the header name and **Value** (`customTokenHeader.value`) to the header value, using `{token}` as the placeholder for the access token.
+
+- **Field:** `globalSecurityProperties.useCustomTokenHeader` and `globalSecurityProperties.customTokenHeader`
+- **Type:** `boolean` *(optional)* and `{ key: string, value: string }` *(required when `useCustomTokenHeader` is `true`)*
+- **Default:** `useCustomTokenHeader: false` (`key: "Authorization"`, `value: "Bearer {token}"`)
+- **Example:**
+  ```yaml
+  useCustomTokenHeader: true
+  customTokenHeader:
+    key: "Authorization"
+    value: "Bearer {token}"
+  ```
+
+See the [OAuth 2.0 standard](https://oauth.net/2/) for background on OAuth.
+
+## Basic authentication
+
+Select **Basic** (`"basic"`) as the authorization header type. Enter the credentials without encoding them; Connxio Base64-encodes them before sending the request.
+
+### `Username`
+
+The username used to authenticate the request.
+
+- **Field:** `globalSecurityProperties.basicAuthenticationUserName`
+- **Type:** `string` *(required when `authorizationHeaderType` is `"basic"`)*
+- **Example:** `basicAuthenticationUserName: "api-user"`
+
+### `Password`
+
+The password used to authenticate the request.
+
+- **Field:** `globalSecurityProperties.basicAuthenticationPassword`
+- **Type:** `Secret` (`{ decryptedValue }`) *(required when `authorizationHeaderType` is `"basic"`)*
+- **Example:**
+  ```yaml
+  basicAuthenticationPassword:
+    decryptedValue: "<password>"
+  ```

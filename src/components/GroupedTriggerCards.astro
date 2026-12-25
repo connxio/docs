@@ -1,0 +1,39 @@
+---
+import GroupedDocCards from "./GroupedDocCards.astro";
+
+const groupOrder = [
+  "HTTP",
+  "Azure Storage",
+  "Event",
+  "FTP",
+  "Recurrence",
+  "Email",
+];
+
+const orderedSlugs = [
+  "triggers/api",
+  "triggers/http",
+  "triggers/azure-storage/azure-blob",
+  "triggers/azure-storage/azure-file-share",
+  "triggers/azure-storage/azure-queue",
+  "triggers/azure-storage/azure-table",
+  "triggers/email",
+  "triggers/event-grid",
+  "triggers/event-hub",
+  "triggers/event-stream",
+  "triggers/graphql",
+  "triggers/service-bus",
+  "triggers/sftp",
+  "triggers/time-trigger",
+];
+---
+
+<GroupedDocCards
+  directory="triggers"
+  groupProperty="trigger_group"
+  groupOrder={groupOrder}
+  orderedSlugs={orderedSlugs}
+  idPrefix="trigger-group"
+  ungroupedLabel="Other triggers"
+  ungroupedId="ungrouped-triggers"
+/>

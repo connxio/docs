@@ -1,0 +1,103 @@
+---
+title: "Email"
+trigger_group: "Email"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Email trigger retrieves messages from an email account using POP3 or IMAP and makes their bodies or attachments available to subsequent actions.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Security configuration: my-email-security-config # required
+Send message body: true # default: false
+Send attachments: false # default: false
+Delete messages: false # default: false (POP3 always deletes)
+Wrapper: None # None, Json, or Xml
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: Email
+intervalExpression: "*/5 * * * *"
+wrapperType: None # None, Json, or Xml
+properties:
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration id
+  sendMessageBody: true # default: false
+  sendAttachments: false # default: false
+  deleteMessages: false # default: false
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "Email",
+  "intervalExpression": "*/5 * * * *",
+  "wrapperType": "None",
+  "properties": {
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "sendMessageBody": true,
+    "sendAttachments": false,
+    "deleteMessages": false
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) containing the connection properties for your email account. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+## Email settings
+
+### `Send message body`
+
+When enabled, Connxio processes the email body as a single message.
+
+- **Field:** `properties.sendMessageBody`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `sendMessageBody: true`
+
+### `Send attachments`
+
+When enabled, Connxio processes each attachment as a separate message. For example, an email with two attachments produces two attachment messages.
+
+- **Field:** `properties.sendAttachments`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `sendAttachments: true`
+
+### `Delete messages`
+
+For IMAP, enable this to delete messages after pickup. When disabled, Connxio marks messages as read. For POP3, Connxio always deletes messages after pickup because the protocol does not support marking them as read.
+
+- **Field:** `properties.deleteMessages`
+- **Type:** `boolean`
+- **Default:** `false`
+- **Example:** `deleteMessages: true`
+
+### `Wrapper`
+
+Choose JSON, XML, or None to match the incoming message. A wrapper carries metadata around the message content. See [Wrapper](/interaction/wrappers/) for details.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`

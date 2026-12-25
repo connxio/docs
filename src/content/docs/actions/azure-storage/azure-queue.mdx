@@ -1,0 +1,108 @@
+---
+title: "Azure Queue"
+action_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure Queue action sends messages to an Azure Storage queue. Send the message content directly or send a reference to the content in Blob Storage.
+
+Every action also includes [general settings](/actions/general-settings/) such as name, enabled state, condition, output format, and output encoding.
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-storage-connection # required: Connection String
+Queue name: outgoing-messages # required
+
+# Advanced settings
+Use pure message sending: false # default: false
+Message contract: SasUri Only # SasUri Only or Default (when pure message sending is disabled)
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageQueue
+properties:
+  type: "queue"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  containerName: "outgoing-messages" # required queue name
+  usePureMessageSending: false # default: false
+  contract: SasUriOnly # SasUriOnly or Default (used when usePureMessageSending is false)
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageQueue",
+  "properties": {
+    "type": "queue",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "containerName": "outgoing-messages",
+    "usePureMessageSending": false,
+    "contract": "SasUriOnly"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) ([Connection string](/integrations/security-configurations/connection-string/)) containing the connection properties for your Azure Storage account. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `Queue name`
+
+The queue to send messages to. The queue must already exist. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "outgoing-messages"`
+
+## Advanced settings
+
+### `Use pure message sending`
+
+Enable to send the message content directly in the queue message. When disabled, Connxio stores the content in Blob Storage and sends a reference in the queue message.
+
+- **Field:** `properties.usePureMessageSending`
+- **Type:** `boolean` *(optional)*
+- **Default:** `false`
+- **Example:** `usePureMessageSending: false`
+
+### `Message contract`
+
+The structure of the Blob Storage reference sent when `Use pure message sending` is disabled. Choose the contract expected by the receiver.
+
+- **Field:** `properties.contract`
+- **Type:** `"SasUriOnly"` | `"Default"` *(optional)*
+- **Default:** `"SasUriOnly"`
+- **Example:** `contract: "SasUriOnly"`
+
+Values:
+
+- `SasUri Only` (`"SasUriOnly"`): Sends the plain-text SAS URI pointing to the stored content.
+- `Default` (`"Default"`): Sends a JSON object containing `SasUri`, `FileName`, and `InterchangeId`.
+
+## Duplicate detection
+
+Duplicate detection (`duplicateDetectionOptions`) can terminate duplicate messages processed within a retention window. Duplicate detection is best-effort and does not guarantee exactly-once delivery.
+
+See [Duplicate detection](/actions/general-settings/#duplicate-detection) for the configuration fields (`terminateOnDuplicate`, `terminationStatus`, and `entryTtlMinutes`).
+
+## Retry
+
+See [Retry](/integrations/retry/) for Connxio's retry configuration and message failure handling.

@@ -1,0 +1,77 @@
+---
+title: "Time Trigger"
+trigger_group: "Recurrence"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Time Trigger starts an integration on a schedule without retrieving data from an external source. The configured content body becomes the message payload for subsequent actions.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+Trigger interval: "*/5 * * * *" # cron expression
+Content Body: '{"foo": "bar"}' # required message payload
+Wrapper: None # None, Json, or Xml
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: TimeTrigger
+intervalExpression: "*/5 * * * *"
+wrapperType: None # None, Json, or Xml
+properties:
+  contentBody: | # required
+    {
+      "foo": "bar"
+    }
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "TimeTrigger",
+  "intervalExpression": "*/5 * * * *",
+  "wrapperType": "None",
+  "properties": {
+    "contentBody": "{\n  \"foo\": \"bar\"\n}"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Options
+
+### `Trigger interval`
+
+Choose when Connxio starts the integration using cron expressions. For example, the expression `*/5 * * * *` runs every five minutes. See [Triggering Interval](/integrations/triggering-interval/) for cron syntax and more examples.
+
+- **Field:** `intervalExpression`
+- **Type:** `string` *(cron expression, required)*
+- **Example:** `intervalExpression: "*/5 * * * *"`
+
+### `Content Body`
+
+The message payload used each time the integration is triggered. This content is passed to subsequent actions.
+
+- **Field:** `properties.contentBody`
+- **Type:** `string` *(required)*
+- **Example:** `contentBody: '{"foo": "bar"}'`
+
+### `Wrapper`
+
+Choose JSON, XML, or None to match the configured message. A wrapper carries metadata around the message content. See [Wrapper](/interaction/wrappers/) for details.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`

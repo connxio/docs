@@ -1,0 +1,129 @@
+---
+title: "Azure File Share"
+trigger_group: "Azure Storage"
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+The Azure File Share trigger retrieves files from an Azure Storage file share for subsequent actions.
+
+Every trigger also includes [general settings](/triggers/general-settings/) such as name, enabled state, input format, input encoding, BOM removal, and [trigger interval](/triggers/general-settings/#trigger-interval).
+
+<Tabs syncKey="config-view">
+<TabItem label="Portal">
+
+```yaml
+# Connection settings
+Security configuration: my-storage-connection # required: Connection String
+File share name: incoming-files # required
+Directory: orders # required
+
+# Advanced settings
+Pick limit: 100 # optional max files per pickup
+File pick sort method: None # None, Text, or Date (shown when Pick limit is set)
+Wrapper: None # None, Json, or Xml
+```
+
+</TabItem>
+<TabItem label="YAML">
+
+```yaml
+type: AzureStorageFile
+intervalExpression: "*/5 * * * *"
+wrapperType: None # None, Json, or Xml
+properties:
+  type: "file"
+  webhookConnectionId: "00000000-0000-0000-0000-000000000000" # required security configuration ID
+  containerName: "incoming-files" # required file share name
+  directory: "orders" # required
+  filePickLimit: 100 # optional
+  filePickSortType: "None" # "None", "Text", or "Date"
+```
+
+</TabItem>
+<TabItem label="JSON">
+
+```json
+{
+  "type": "AzureStorageFile",
+  "intervalExpression": "*/5 * * * *",
+  "wrapperType": "None",
+  "properties": {
+    "type": "file",
+    "webhookConnectionId": "00000000-0000-0000-0000-000000000000",
+    "containerName": "incoming-files",
+    "directory": "orders",
+    "filePickLimit": 100,
+    "filePickSortType": "None"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+
+## Connection settings
+
+### `Security configuration`
+
+Select the [security configuration](/integrations/security-configurations/) ([Connection string](/integrations/security-configurations/connection-string/)) containing the connection properties for your Azure Storage account. Use **+** to create a configuration.
+
+- **Field:** `properties.webhookConnectionId`
+- **Type:** `string` *(required)*
+- **Example:** `webhookConnectionId: "00000000-0000-0000-0000-000000000000"`
+
+### `File share name`
+
+The file share to retrieve files from. The file share must already exist. Supports [environment variables](/connxio-portal/environment-variables/).
+
+- **Field:** `properties.containerName`
+- **Type:** `string` *(required)*
+- **Example:** `containerName: "incoming-files"`
+
+### `Directory`
+
+The directory in the file share to retrieve files from. The directory must already exist.
+
+- **Field:** `properties.directory`
+- **Type:** `string` *(required)*
+- **Example:** `directory: "orders"`
+
+## Advanced settings
+
+### `Pick limit`
+
+The maximum number of files to retrieve per pickup. Use this to limit the load on receiving services.
+
+- **Field:** `properties.filePickLimit`
+- **Type:** `integer` *(optional)*
+- **Example:** `filePickLimit: 100`
+
+### `File pick sort method`
+
+Shown when `Pick limit` is set. Controls how files are sorted before applying the pick limit.
+
+- **Field:** `properties.filePickSortType`
+- **Type:** `"None"` | `"Text"` | `"Date"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `filePickSortType: "Date"`
+
+Values:
+
+- `None` (`"None"`): Uses the storage listing order without sorting.
+- `Text` (`"Text"`): Sorts files alphabetically by file name.
+- `Date` (`"Date"`): Sorts files chronologically by creation timestamp.
+
+### `Wrapper`
+
+Choose `Json`, `Xml`, or `None` to match the incoming message. A wrapper carries metadata around the message content. See [Wrapper](/interaction/wrappers/) for details.
+
+- **Field:** `wrapperType`
+- **Type:** `"None"` | `"Json"` | `"Xml"` *(optional)*
+- **Default:** `"None"`
+- **Example:** `wrapperType: "Json"`
+
+## Retry
+
+If a scheduled pickup fails before the message is retrieved, Connxio retries every 60 seconds until pickup succeeds, even when the configured trigger interval is longer.
+
+After pickup, Connxio cannot guarantee that a message can be returned to external storage. Failures at this stage use the catastrophic retry handling described in [Retry](/integrations/retry/).

@@ -143,14 +143,19 @@ export default defineConfig({
           // Scalar API reference pages are custom (non-Starlight) pages that can't be validated.
           exclude: [`${base}reference/`, `${base}reference/**/*`],
         }),
-        // Registered after starlight-versions so it doesn't warn about an existing
-        // override; our PageTitle renders its VersionNotice itself.
+        // Registered after starlight-versions so it doesn't warn about existing
+        // overrides; our PageTitle renders its VersionNotice itself, and our
+        // Search applies the version filter itself.
         {
-          name: "connxio-page-title",
+          name: "connxio-version-overrides",
           hooks: {
             "config:setup"({ updateConfig, config }) {
               updateConfig({
-                components: { ...config.components, PageTitle: "./src/components/PageTitle.astro" },
+                components: {
+                  ...config.components,
+                  PageTitle: "./src/components/PageTitle.astro",
+                  Search: "./src/components/Search.astro",
+                },
               });
             },
           },
